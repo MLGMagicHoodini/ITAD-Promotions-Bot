@@ -1,5 +1,6 @@
 """
 Main bot file - Runs continuously with scheduled background tasks
+Optimized to avoid unnecessary work and API calls
 """
 import discord
 import asyncio
@@ -21,72 +22,85 @@ class ITADBot(discord.Client):
         intents.message_content = True
         intents.members = True
         super().__init__(intents=intents)
+        
+        # Track task runs for smart scheduling
+        self.last_full_tag_update = None
+        self.notification_runs = 0
+        self.subscription_runs = 0
     
     async def setup_hook(self):
         """Called when bot is setting up"""
         # Start background tasks
-        self.update_tags_task.start()
-        self.check_subscriptions_task.start()
-        self.send_notifications_task.start()
+        self.smart_checker_task.start()
+        self.full_tag_update_task.start()
     
     async def on_ready(self):
         log.info(f"✅ Bot logged in as {self.user}")
         log.info(f"📅 Started at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-        log.info(f"🏷️  Tag updates: Every 1 hour")
-        log.info(f"👥 Subscription checks: Every 15 minutes")
-        log.info(f"📢 Notifications: Every 15 minutes")
+        log.info(f"🧠 Smart Mode Enabled:")
+        log.info(f"   🏷️  Full tag updates: Every 6 hours (deep scan)")
+        log.info(f"   👥 Subscription checks: Every 15 minutes (subscribers only)")
+        log.info(f"   📢 Deal notifications: Every 15 minutes (good deals only)")
+        log.info(f"   ⚡ Optimized to reduce unnecessary API calls")
     
-    @tasks.loop(hours=1)
-    async def update_tags_task(self):
-        """Update game tags every 1 hour"""
+    @tasks.loop(minutes=15)
+    async def smart_checker_task(self):
+        """
+        Smart task that runs every 15 minutes
+        Handles both subscriptions and notifications in one pass
+        """
         try:
-            log.info("🏷️  Running tag update task...")
+            self.notification_runs += 1
+            self.subscription_runs += 1
+            
+            log.info(f"🧠 Running smart check (Run #{self.notification_runs})...")
+            
+            # Run subscription checks (only threads with subscribers)
+            log.info("👥 Checking subscriptions...")
+            await check_subscriptions_with_client(self)
+            
+            # Run notifications (only threads with good deals)
+            log.info("📢 Checking for deals to notify...")
+            await check_deals_with_client(self)
+            
+            log.info(f"✅ Smart check completed")
+            
+        except Exception as e:
+            log.error(f"❌ Error in smart checker: {e}", exc_info=True)
+    
+    @tasks.loop(hours=6)
+    async def full_tag_update_task(self):
+        """
+        Full tag update every 6 hours
+        This is a deep scan to ensure all tags are accurate
+        """
+        try:
+            log.info("🏷️  Running FULL tag update (deep scan)...")
+            self.last_full_tag_update = datetime.now()
+            
             channel = await self.fetch_channel(FORUM_CHANNEL_ID)
             await update_tags_with_client(self, channel)
-            log.info("✅ Tag update completed")
+            
+            log.info("✅ Full tag update completed")
+            log.info(f"⏰ Next full update in 6 hours")
+            
         except Exception as e:
             log.error(f"❌ Error in tag update: {e}", exc_info=True)
     
-    @tasks.loop(minutes=15)
-    async def check_subscriptions_task(self):
-        """Check subscriptions every 15 minutes"""
-        try:
-            log.info("👥 Running subscription check task...")
-            await check_subscriptions_with_client(self)
-            log.info("✅ Subscription check completed")
-        except Exception as e:
-            log.error(f"❌ Error in subscription check: {e}", exc_info=True)
-    
-    @tasks.loop(minutes=15)
-    async def send_notifications_task(self):
-        """Send deal notifications every 15 minutes"""
-        try:
-            log.info("📢 Running notification task...")
-            await check_deals_with_client(self)
-            log.info("✅ Notification task completed")
-        except Exception as e:
-            log.error(f"❌ Error in notifications: {e}", exc_info=True)
-    
-    @update_tags_task.before_loop
-    async def before_update_tags(self):
+    @smart_checker_task.before_loop
+    async def before_smart_checker(self):
         await self.wait_until_ready()
-        log.info("⏰ Tag update task ready")
-    
-    @check_subscriptions_task.before_loop
-    async def before_check_subscriptions(self):
-        await self.wait_until_ready()
-        # Offset by 2 minutes
+        log.info("⏰ Smart checker ready - starting in 2 minutes...")
         await asyncio.sleep(2 * 60)
-        log.info("⏰ Subscription check task ready")
     
-    @send_notifications_task.before_loop
-    async def before_send_notifications(self):
+    @full_tag_update_task.before_loop
+    async def before_full_tag_update(self):
         await self.wait_until_ready()
-        # Offset by 5 minutes
+        log.info("⏰ Full tag updater ready - first run in 5 minutes...")
+        # Start after 5 minutes to let smart checker run first
         await asyncio.sleep(5 * 60)
-        log.info("⏰ Notification task ready")
 
 if __name__ == "__main__":
-    log.info("🚀 Starting ITAD Discord Bot...")
+    log.info("🚀 Starting ITAD Discord Bot (Smart Mode)...")
     bot = ITADBot()
     bot.run(DISCORD_TOKEN)
