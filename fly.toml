@@ -1,0 +1,14 @@
+# fly.toml app configuration file generated for itad-discord-bot on 2026-02-06T17:19:20Z
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'itad-discord-bot'
+primary_region = 'lhr'
+
+[build]
+
+[[vm]]
+  memory = '256mb'
+  cpus = 1
+  memory_mb = 256

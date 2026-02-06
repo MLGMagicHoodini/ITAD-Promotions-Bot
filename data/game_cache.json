@@ -1,0 +1,842 @@
+{
+  "1426269560155148421": {
+    "game_id": "018d937f-3497-71d8-91b5-442e6b36f0cd",
+    "game_title": "Assassin's Creed 2",
+    "itad_slug": "assassins-creed-2",
+    "cached_at": "2026-01-04T23:02:02.403898"
+  },
+  "1423371451653685398": {
+    "game_id": "018d937f-437a-728f-aa59-d868be98fb65",
+    "game_title": "Resident Evil Village",
+    "itad_slug": "resident-evil-village",
+    "cached_at": "2026-01-04T23:02:03.122795"
+  },
+  "1336049377537425493": {
+    "game_id": "018d937f-5286-70e2-bcf0-74eda0d030e8",
+    "game_title": "Potion Tycoon",
+    "itad_slug": "potion-tycoon",
+    "cached_at": "2026-01-04T23:02:03.863170"
+  },
+  "1336048855250374726": {
+    "game_id": "018d937f-736b-738d-81db-7b270fb69d66",
+    "game_title": "I Am Future: Cozy Apocalypse Survival",
+    "itad_slug": "i-am-future-cozy-apocalypse-survival",
+    "cached_at": "2026-01-04T23:02:04.715982"
+  },
+  "1335250883142881382": {
+    "game_id": "018d937f-30d0-7030-83b8-8d43155016b3",
+    "game_title": "UBOAT",
+    "itad_slug": "uboat",
+    "cached_at": "2026-01-04T23:02:05.534252"
+  },
+  "1455628943158673529": {
+    "game_id": "018d937e-f04c-70ce-b011-e610ea57d321",
+    "game_title": "Beyond Two Souls",
+    "itad_slug": "beyond-two-souls",
+    "cached_at": "2026-01-04T23:02:06.345162"
+  },
+  "1335251419002835038": {
+    "game_id": "018d937f-7ad4-7317-a867-1c650ba584f1",
+    "game_title": "Inn Tycoon",
+    "itad_slug": "inn-tycoon",
+    "cached_at": "2026-01-04T23:02:07.092440"
+  },
+  "1335249982890184785": {
+    "game_id": "018d937f-409c-73ef-8f44-cdd4a76256fc",
+    "game_title": "Diplomacy is Not an Option",
+    "itad_slug": "diplomacy-is-not-an-option",
+    "cached_at": "2026-01-04T23:02:07.899688"
+  },
+  "1426257427933692004": {
+    "game_id": "018d937e-f9bd-732a-8129-55703fce0e08",
+    "game_title": "Assassin's Creed Rogue",
+    "itad_slug": "assassins-creed-rogue",
+    "cached_at": "2026-01-04T23:02:08.669095"
+  },
+  "1423369063958315170": {
+    "game_id": "018d937f-08a6-7233-9599-69a9ea886bd9",
+    "game_title": "DOOM Eternal",
+    "itad_slug": "doom-eternal",
+    "cached_at": "2026-01-04T23:02:09.516639"
+  },
+  "1425121453401178112": {
+    "game_id": "018d937e-fd65-710b-8688-e5e7c490e5f8",
+    "game_title": "Construction Simulator",
+    "itad_slug": "construction-simulator",
+    "cached_at": "2026-01-04T23:02:10.365235"
+  },
+  "1423400718546767872": {
+    "game_id": "018d937f-2997-7131-b8b9-7c8af4825fa8",
+    "game_title": "Cyberpunk 2077",
+    "itad_slug": "cyberpunk-2077",
+    "cached_at": "2026-01-04T23:02:11.163196"
+  },
+  "1433928466046390332": {
+    "game_id": "018d937f-1212-7232-b23f-a046f6fd4a57",
+    "game_title": "The Witcher 3: Wild Hunt",
+    "itad_slug": "the-witcher-3-wild-hunt",
+    "cached_at": "2026-01-04T23:02:11.972968"
+  },
+  "1360392352296075384": {
+    "game_id": "018d937f-3ac1-7228-87f4-1233cb94b630",
+    "game_title": "Half-Life: Alyx",
+    "itad_slug": "half-life-alyx",
+    "cached_at": "2026-01-04T23:02:12.679807"
+  },
+  "1456438507101753374": {
+    "game_id": "018d937f-2ee8-7008-bda8-5bc6436d8ae3",
+    "game_title": "Nier: Automata\u2122 Game Of The Yorha Edition",
+    "itad_slug": "nier-automata-game-of-the-yorha-edition",
+    "cached_at": "2026-01-04T23:02:13.482956"
+  },
+  "1439320930106085579": {
+    "game_id": "0199f12f-47b6-73c2-92fc-1c6e5e7ce03b",
+    "game_title": "Assetto Corsa Rally",
+    "itad_slug": "assetto-corsa-rally",
+    "cached_at": "2026-01-04T23:02:14.319080"
+  },
+  "1433932464631447734": {
+    "game_id": "018d937f-2bba-710d-aa7f-64f220f04817",
+    "game_title": "Fallout 4",
+    "itad_slug": "fallout-4",
+    "cached_at": "2026-01-04T23:02:15.056347"
+  },
+  "1456439065128992889": {
+    "game_id": "018d937f-5599-70de-b7b0-96f7e67684ff",
+    "game_title": "Sekiro\u2122: Shadows Die Twice - GOTY Edition",
+    "itad_slug": "sekiro-shadows-die-twice-goty-edition",
+    "cached_at": "2026-01-04T23:02:15.827256"
+  },
+  "1339675597546328156": {
+    "game_id": "018d937f-4ab3-707f-ad19-abd38336f54c",
+    "game_title": "Back 4 Blood",
+    "itad_slug": "back-4-blood",
+    "cached_at": "2026-01-04T23:02:16.730734"
+  },
+  "1336050150962892872": {
+    "game_id": "018d937f-15f9-7056-8edf-2e8fa4b8f357",
+    "game_title": "No Man's Sky",
+    "itad_slug": "no-mans-sky",
+    "cached_at": "2026-01-04T23:02:17.494642"
+  },
+  "1423377322085584977": {
+    "game_id": "018d937f-679e-7276-b6f1-e59da609dd4b",
+    "game_title": "The Last of Us\u2122 Part I",
+    "itad_slug": "the-last-of-us-part-i",
+    "cached_at": "2026-01-04T23:02:18.298107"
+  },
+  "1360392015845527592": {
+    "game_id": "018d937f-0191-73dd-95c3-ca3fec878ba8",
+    "game_title": "Planet Zoo",
+    "itad_slug": "planet-zoo",
+    "cached_at": "2026-01-04T23:02:19.048861"
+  },
+  "1426269045174566914": {
+    "game_id": "018d937f-0085-7156-93a8-5a7c9a7854cf",
+    "game_title": "Assassin's Creed Revelations",
+    "itad_slug": "assassins-creed-revelations",
+    "cached_at": "2026-01-04T23:02:19.769018"
+  },
+  "1335237854292607027": {
+    "game_id": "018d937f-1f0a-73a6-a3aa-b861902b50a6",
+    "game_title": "Sea of Thieves",
+    "itad_slug": "sea-of-thieves",
+    "cached_at": "2026-01-04T23:02:20.499660"
+  },
+  "1443938910454546544": {
+    "game_id": "01974729-b766-739a-a310-a2385da9de06",
+    "game_title": "Jurassic World Evolution 3",
+    "itad_slug": "jurassic-world-evolution-3",
+    "cached_at": "2026-01-04T23:02:21.234837"
+  },
+  "1439368793477615637": {
+    "game_id": "018d937f-3646-7290-985d-66caa615329f",
+    "game_title": "Contraband Police",
+    "itad_slug": "contraband-police",
+    "cached_at": "2026-01-04T23:02:22.342909"
+  },
+  "1456437128014729307": {
+    "game_id": "018d937f-21e1-728e-86d7-9acb3c59f2bb",
+    "game_title": "Portal 2",
+    "itad_slug": "portal-2",
+    "cached_at": "2026-01-04T23:02:23.186299"
+  },
+  "1335249705944485990": {
+    "game_id": "018d937f-43fe-7178-bf53-1e8a95461ef9",
+    "game_title": "Test Drive Unlimited Solar Crown",
+    "itad_slug": "test-drive-unlimited-solar-crown",
+    "cached_at": "2026-01-04T23:02:24.002921"
+  },
+  "1335251124810158131": {
+    "game_id": "018d937f-1b1a-7035-b153-15006d9c9a55",
+    "game_title": "Shadows of Doubt",
+    "itad_slug": "shadows-of-doubt",
+    "cached_at": "2026-01-04T23:02:24.786329"
+  },
+  "1336051732001591357": {
+    "game_id": "018d937f-0192-714b-abce-17e006566a8d",
+    "game_title": "Assetto Corsa",
+    "itad_slug": "assetto-corsa",
+    "cached_at": "2026-01-04T23:02:25.613985"
+  },
+  "1456437823665082490": {
+    "game_id": "018d937f-1749-73f8-bf5a-8e0aa3cdd9ff",
+    "game_title": "Portal",
+    "itad_slug": "portal",
+    "cached_at": "2026-01-04T23:02:26.413106"
+  },
+  "1425184793569661051": {
+    "game_id": "018d937e-ff79-7006-af68-00a54e69236d",
+    "game_title": "Red Dead Redemption",
+    "itad_slug": "red-dead-redemption",
+    "cached_at": "2026-01-04T23:02:27.181250"
+  },
+  "1449862567701774577": {
+    "game_id": "018d937e-f0a4-725f-ad9f-2b5075961980",
+    "game_title": "Watch_Dogs",
+    "itad_slug": "watch_dogs",
+    "cached_at": "2026-01-04T23:02:27.937012"
+  },
+  "1336051287204036658": {
+    "game_id": "018d937e-fef7-7274-bbce-e7d155c3d2d1",
+    "game_title": "Dead by Daylight",
+    "itad_slug": "dead-by-daylight",
+    "cached_at": "2026-01-04T23:02:28.679088"
+  },
+  "1335247459399761960": {
+    "game_id": "018d937f-7850-73de-b288-0774d65daf49",
+    "game_title": "Star Wars Outlaws",
+    "itad_slug": "star-wars-outlaws",
+    "cached_at": "2026-01-04T23:02:29.412323"
+  },
+  "1440755270622908487": {
+    "game_id": "018d937f-3a3b-7210-bd2d-0d1dfb1d84c0",
+    "game_title": "Red Dead Redemption 2",
+    "itad_slug": "red-dead-redemption-2",
+    "cached_at": "2026-01-04T23:02:30.283888"
+  },
+  "1433934584034365450": {
+    "game_id": "018d937f-0481-72c2-9f37-97120a68525b",
+    "game_title": "The Elder Scrolls V: Skyrim Special Edition",
+    "itad_slug": "the-elder-scrolls-v-skyrim-special-edition",
+    "cached_at": "2026-01-04T23:02:31.148381"
+  },
+  "1426255656931037378": {
+    "game_id": "018f72b7-e912-70c5-8bc1-a493958bb3b6",
+    "game_title": "Assassin's Creed Shadows",
+    "itad_slug": "assassins-creed-shadows",
+    "cached_at": "2026-01-04T23:02:31.888407"
+  },
+  "1335248456054345738": {
+    "game_id": "018dde6b-dcf4-71ee-b58e-c790df033254",
+    "game_title": "Necroking",
+    "itad_slug": "necroking",
+    "cached_at": "2026-01-04T23:02:32.601219"
+  },
+  "1336052897959383174": {
+    "game_id": "018d937e-f0ad-7094-b86c-d8fb32a1e6b4",
+    "game_title": "Detroit: Become Human",
+    "itad_slug": "detroit-become-human",
+    "cached_at": "2026-01-04T23:02:33.386618"
+  },
+  "1439323227435303004": {
+    "game_id": "01950698-0fdb-723a-bb58-e11ecfa784d0",
+    "game_title": "PEAK",
+    "itad_slug": "peak",
+    "cached_at": "2026-01-04T23:02:34.194762"
+  },
+  "1426208409480462347": {
+    "game_id": "018d937f-7395-728e-9527-2197f4e0d80d",
+    "game_title": "Escape from Tarkov",
+    "itad_slug": "escape-from-tarkov",
+    "cached_at": "2026-01-04T23:02:34.987155"
+  },
+  "1335249139298078810": {
+    "game_id": "018d937f-6ef4-71d9-84a6-4a1cee8cfafc",
+    "game_title": "Squirrel with a Gun",
+    "itad_slug": "squirrel-with-a-gun",
+    "cached_at": "2026-01-04T23:02:35.703439"
+  },
+  "1433931459453780031": {
+    "game_id": "018d937f-1ae9-734c-ba47-bd357cf07edd",
+    "game_title": "Hollow Knight",
+    "itad_slug": "hollow-knight",
+    "cached_at": "2026-01-04T23:02:36.471816"
+  },
+  "1336049984390430731": {
+    "game_id": "019548b5-653e-7101-ae11-8f0bfbd15ee6",
+    "game_title": "Grand Theft Auto V Enhanced",
+    "itad_slug": "grand-theft-auto-v-enhanced",
+    "cached_at": "2026-01-04T23:02:37.261086"
+  },
+  "1335247144743079957": {
+    "game_id": "018fc4eb-ad12-7083-af81-0ba3e42b8ca6",
+    "game_title": "Murky Divers",
+    "itad_slug": "murky-divers",
+    "cached_at": "2026-01-04T23:02:38.018105"
+  },
+  "1423401808147120148": {
+    "game_id": "018ef26b-9580-704e-a69c-edeee70cfea5",
+    "game_title": "Kingdom Come: Deliverance II",
+    "itad_slug": "kingdom-come-deliverance-ii",
+    "cached_at": "2026-01-04T23:02:38.821127"
+  },
+  "1339670757365649438": {
+    "game_id": "018d937e-f4b4-700d-99ca-23528d6b5dfc",
+    "game_title": "Metro Last Light Redux",
+    "itad_slug": "metro-last-light-redux",
+    "cached_at": "2026-01-04T23:02:39.594253"
+  },
+  "1423401536976850984": {
+    "game_id": "018d937f-6bca-706d-9e69-8316170c379b",
+    "game_title": "God of War Ragnar\u00f6k",
+    "itad_slug": "god-of-war-ragnarok",
+    "cached_at": "2026-01-04T23:02:40.336927"
+  },
+  "1456432802496253953": {
+    "game_id": "018d9584-24d6-7010-b82b-df1f0b154cc7",
+    "game_title": "Baldur's Gate 3",
+    "itad_slug": "baldurs-gate-3",
+    "cached_at": "2026-01-04T23:02:41.120798"
+  },
+  "1439361956501917958": {
+    "game_id": "018d937f-7682-727c-91e4-4abbc012b5bb",
+    "game_title": "ARK: Survival Ascended",
+    "itad_slug": "ark-survival-ascended",
+    "cached_at": "2026-01-04T23:02:41.843337"
+  },
+  "1425229539600240700": {
+    "game_id": "018d937f-0e35-7371-8dd8-dee17492921c",
+    "game_title": "Hearts of Iron IV",
+    "itad_slug": "hearts-of-iron-iv",
+    "cached_at": "2026-01-04T23:02:42.644504"
+  },
+  "1423370358928445490": {
+    "game_id": "018d937f-6136-71e4-a7d4-088a2e8f58ad",
+    "game_title": "Marvel's Spider-Man Remastered",
+    "itad_slug": "marvels-spider-man-remastered",
+    "cached_at": "2026-01-04T23:02:43.386133"
+  },
+  "1339670867755532329": {
+    "game_id": "018d937f-32c0-7399-9eb1-2587602fffc2",
+    "game_title": "Beholder",
+    "itad_slug": "beholder",
+    "cached_at": "2026-01-04T23:02:44.129571"
+  },
+  "1339670277230952468": {
+    "game_id": "018d937e-f4e3-73cd-b87c-7bfe11249e52",
+    "game_title": "LEGO\u00ae The Hobbit\u2122",
+    "itad_slug": "lego-the-hobbit",
+    "cached_at": "2026-01-04T23:02:44.881585"
+  },
+  "1423378321009279200": {
+    "game_id": "018d937e-fa07-73ce-a8ee-b9fa1e674392",
+    "game_title": "RESIDENT EVIL 7 biohazard",
+    "itad_slug": "resident-evil-7-biohazard",
+    "cached_at": "2026-01-04T23:02:45.699315"
+  },
+  "1426268855789031564": {
+    "game_id": "018d937f-0e82-70e5-ac00-0d05a4abc342",
+    "game_title": "Assassin's Creed Brotherhood",
+    "itad_slug": "assassins-creed-brotherhood",
+    "cached_at": "2026-01-04T23:02:46.546143"
+  },
+  "1433929755173978153": {
+    "game_id": "018d937e-f48c-7289-8516-c7c5b2e12eba",
+    "game_title": "Borderlands 2",
+    "itad_slug": "borderlands-2",
+    "cached_at": "2026-01-04T23:02:47.321166"
+  },
+  "1423400184523657267": {
+    "game_id": "018d937f-194c-7075-b7c9-a3c1fd30c467",
+    "game_title": "Stray",
+    "itad_slug": "stray",
+    "cached_at": "2026-01-04T23:02:48.081494"
+  },
+  "1449863846117376030": {
+    "game_id": "018d937f-1f23-73f4-b983-a2dacd7259d0",
+    "game_title": "Watch Dogs: Legion",
+    "itad_slug": "watch-dogs-legion",
+    "cached_at": "2026-01-04T23:02:48.877022"
+  },
+  "1423399440156463237": {
+    "game_id": "018d937f-6ee4-73f5-858c-2fde3407462f",
+    "game_title": "HELLDIVERS\u2122 2",
+    "itad_slug": "helldivers-2",
+    "cached_at": "2026-01-04T23:02:49.617892"
+  },
+  "1423401320617873500": {
+    "game_id": "018d937f-53ee-71c1-9635-7035894410d7",
+    "game_title": "Frostpunk 2",
+    "itad_slug": "frostpunk-2",
+    "cached_at": "2026-01-04T23:02:50.382751"
+  },
+  "1433929081988059166": {
+    "game_id": "018d937f-2404-7297-93fb-94b54bdb74e5",
+    "game_title": "Left 4 Dead 2",
+    "itad_slug": "left-4-dead-2",
+    "cached_at": "2026-01-04T23:02:51.241287"
+  },
+  "1433927008139870380": {
+    "game_id": "018d937f-30fa-705e-8a3a-f39719bdde93",
+    "game_title": "Terraria",
+    "itad_slug": "terraria",
+    "cached_at": "2026-01-04T23:02:52.479592"
+  },
+  "1336050671547584633": {
+    "game_id": "018d937f-590c-728b-ac35-38bcff85f086",
+    "game_title": "Elden Ring",
+    "itad_slug": "elden-ring",
+    "cached_at": "2026-01-04T23:02:53.240164"
+  },
+  "1335250575201407048": {
+    "game_id": "018d937f-5f86-73df-bf3b-6ab2ebc8e538",
+    "game_title": "LEGO\u00ae Harry Potter Collection",
+    "itad_slug": "lego-harry-potter-collection",
+    "cached_at": "2026-01-04T23:02:54.011220"
+  },
+  "1336050896294907955": {
+    "game_id": "018d937e-f519-71e5-b1d0-b00cbb24c647",
+    "game_title": "Ready Or Not",
+    "itad_slug": "ready-or-not",
+    "cached_at": "2026-01-04T23:02:54.773401"
+  },
+  "1336051486148268174": {
+    "game_id": "018d937f-363d-73f6-9f34-6056264e3ee0",
+    "game_title": "Hell Let Loose",
+    "itad_slug": "hell-let-loose",
+    "cached_at": "2026-01-04T23:02:55.543135"
+  },
+  "1336052540076196000": {
+    "game_id": "018d937f-3062-71ad-8549-0a24362a14ec",
+    "game_title": "Human: Fall Flat",
+    "itad_slug": "human-fall-flat",
+    "cached_at": "2026-01-04T23:02:56.282947"
+  },
+  "1336052704027607230": {
+    "game_id": "018d937f-43f3-7181-a7ef-f059395e87bc",
+    "game_title": "Manor Lords",
+    "itad_slug": "manor-lords",
+    "cached_at": "2026-01-04T23:02:57.075014"
+  },
+  "1423401145304481893": {
+    "game_id": "018d937f-7871-736b-991b-3dc2794ac099",
+    "game_title": "Marvel's Spider-Man 2",
+    "itad_slug": "marvels-spider-man-2",
+    "cached_at": "2026-01-04T23:02:57.797245"
+  },
+  "1433924332685623306": {
+    "game_id": "018d937e-f835-710c-b95b-928e277b187e",
+    "game_title": "Stardew Valley",
+    "itad_slug": "stardew-valley",
+    "cached_at": "2026-01-04T23:02:58.559231"
+  },
+  "1433933206347841709": {
+    "game_id": "018d937f-12e9-71ca-a5d5-f31985870694",
+    "game_title": "RimWorld",
+    "itad_slug": "rimworld",
+    "cached_at": "2026-01-04T23:02:59.284078"
+  },
+  "1439367023632187695": {
+    "game_id": "018ff49c-05f6-73d1-9ad6-0ebf81905107",
+    "game_title": "Sid Meier's Civilization\u00ae VII",
+    "itad_slug": "sid-meiers-civilization-vii",
+    "cached_at": "2026-01-04T23:03:00.019055"
+  },
+  "1439367785418461388": {
+    "game_id": "018d937f-063c-71f6-8d23-727861480328",
+    "game_title": "Party Animals",
+    "itad_slug": "party-animals",
+    "cached_at": "2026-01-04T23:03:00.826835"
+  },
+  "1449863246893813823": {
+    "game_id": "018d937e-f0a4-725f-ad9f-2b5075961980",
+    "game_title": "Watch_Dogs",
+    "itad_slug": "watch_dogs",
+    "cached_at": "2026-01-04T23:03:02.072458"
+  },
+  "1348370462664822914": {
+    "game_id": "018d937f-3294-7015-a1a5-3e279739c3cc",
+    "game_title": "Foundation",
+    "itad_slug": "foundation",
+    "cached_at": "2026-01-04T23:03:02.812455"
+  },
+  "1349392649223671840": {
+    "game_id": "018d937f-2a29-7310-9c92-389377742acf",
+    "game_title": "7 Days to Die",
+    "itad_slug": "7-days-to-die",
+    "cached_at": "2026-01-04T23:03:03.654514"
+  },
+  "1349393477137334325": {
+    "game_id": "018d937f-24a4-7373-887b-3761a52c9942",
+    "game_title": "SMITE",
+    "itad_slug": "smite",
+    "cached_at": "2026-01-04T23:03:04.467763"
+  },
+  "1423376339267878962": {
+    "game_id": "018d937e-fd94-7238-a99b-14457502670c",
+    "game_title": "Monster Hunter: World",
+    "itad_slug": "monster-hunter-world",
+    "cached_at": "2026-01-04T23:03:05.212039"
+  },
+  "1423372472358666341": {
+    "game_id": "018d937f-74c1-708e-8193-97dfbe6a98fe",
+    "game_title": "Resident Evil 4 (2023)",
+    "itad_slug": "resident-evil-4-2023",
+    "cached_at": "2026-01-04T23:03:06.110281"
+  },
+  "1426257832822702160": {
+    "game_id": "018d937e-f54c-7379-a57f-9ab6cdc42d20",
+    "game_title": "Assassin's Creed Unity",
+    "itad_slug": "assassins-creed-unity",
+    "cached_at": "2026-01-04T23:03:06.911461"
+  },
+  "1426270964500398291": {
+    "game_id": "018d937f-64af-7039-82ae-70ef8087534d",
+    "game_title": "Assassin's Creed Mirage",
+    "itad_slug": "assassins-creed-mirage",
+    "cached_at": "2026-01-04T23:03:07.637314"
+  },
+  "1336052126312300564": {
+    "game_id": "01975a2d-b32e-72dd-b219-d9db04da829a",
+    "game_title": "Tom Clancy's Rainbow Six Siege X",
+    "itad_slug": "tom-clancys-rainbow-six-siege-x",
+    "cached_at": "2026-01-04T23:03:08.422360"
+  },
+  "1426272251648413706": {
+    "game_id": "018d937e-f040-72b6-a69f-f41a0d9b16f6",
+    "game_title": "Assassin's Creed IV: Black Flag Gold Edition",
+    "itad_slug": "assassins-creed-iv-black-flag-gold-edition",
+    "cached_at": "2026-01-04T23:03:09.180712"
+  },
+  "1431623952354246686": {
+    "game_id": "018d937f-2947-726f-ab1e-7bf149096fff",
+    "game_title": "PAYDAY 2",
+    "itad_slug": "payday-2",
+    "cached_at": "2026-01-04T23:03:09.963502"
+  },
+  "1431627062115827834": {
+    "game_id": "018d937f-6449-7233-bfbc-a2e0c5c5eac3",
+    "game_title": "Disney Dreamlight Valley",
+    "itad_slug": "disney-dreamlight-valley",
+    "cached_at": "2026-01-04T23:03:10.793478"
+  },
+  "1432129520093368350": {
+    "game_id": "018d937f-6a1e-7110-bdb5-7b0d9fd5981f",
+    "game_title": "Suicide Squad: Kill the Justice League",
+    "itad_slug": "suicide-squad-kill-the-justice-league",
+    "cached_at": "2026-01-04T23:03:11.597572"
+  },
+  "1433931961142870048": {
+    "game_id": "018d937f-012f-73b8-ab2c-898516969e6a",
+    "game_title": "Half-Life 2",
+    "itad_slug": "half-life-2",
+    "cached_at": "2026-01-04T23:03:12.438298"
+  },
+  "1433933836542283817": {
+    "game_id": "018d937e-ea38-71f8-8bd2-eb0f7c59e07f",
+    "game_title": "Tomb Raider",
+    "itad_slug": "tomb-raider",
+    "cached_at": "2026-01-04T23:03:13.178136"
+  },
+  "1439363236431532173": {
+    "game_id": "018d937f-5fc7-71e3-a0ea-90044f619dee",
+    "game_title": "Arma Reforger",
+    "itad_slug": "arma-reforger",
+    "cached_at": "2026-01-04T23:03:13.948509"
+  },
+  "1439361135391408198": {
+    "game_id": "018d937f-6eed-717e-a3ee-586c7b1ee1f0",
+    "game_title": "Enshrouded",
+    "itad_slug": "enshrouded",
+    "cached_at": "2026-01-04T23:03:14.695407"
+  },
+  "1335250307185246239": {
+    "game_id": "018f343d-d3de-71cd-8e95-70d04543b1e7",
+    "game_title": "Sins of a Solar Empire II",
+    "itad_slug": "sins-of-a-solar-empire-ii",
+    "cached_at": "2026-01-04T23:03:15.479947"
+  },
+  "1441567620624289955": {
+    "game_id": "0194dbe4-baf3-710a-a37e-54e36439ea6f",
+    "game_title": "R.E.P.O.",
+    "itad_slug": "repo",
+    "cached_at": "2026-01-04T23:03:16.269674"
+  },
+  "1336049170443931740": {
+    "game_id": "018d937f-47b8-71a1-b4a6-bd86014184fc",
+    "game_title": "Catizens",
+    "itad_slug": "catizens",
+    "cached_at": "2026-01-04T23:03:17.130143"
+  },
+  "1336050514084892713": {
+    "game_id": "018d937f-60c0-7045-90f3-17491066a29f",
+    "game_title": "Minecraft: Java & Bedrock Edition",
+    "itad_slug": "minecraft-java-and-bedrock-edition",
+    "cached_at": "2026-01-04T23:03:17.946194"
+  },
+  "1336053043757715556": {
+    "game_id": "018dd0ec-ce78-7205-887b-cfc7b259ae00",
+    "game_title": "Dying Light 2 Stay Human - Reloaded Edition",
+    "itad_slug": "dying-light-2-stay-human-reloaded-edition",
+    "cached_at": "2026-01-04T23:03:18.746587"
+  },
+  "1338926621662642308": {
+    "game_id": "018d937e-f4fb-70ee-b1c7-ff968a297b4c",
+    "game_title": "Project Zomboid",
+    "itad_slug": "project-zomboid",
+    "cached_at": "2026-01-04T23:03:19.550685"
+  },
+  "1339675448803594302": {
+    "game_id": "018d937f-3dc1-735c-adcb-2340fcd38429",
+    "game_title": "Cartel Tycoon",
+    "itad_slug": "cartel-tycoon",
+    "cached_at": "2026-01-04T23:03:20.320864"
+  },
+  "1349393936556232722": {
+    "game_id": "018d937f-1174-71ec-a6fb-1da414c021cd",
+    "game_title": "The Elder Scrolls Online",
+    "itad_slug": "the-elder-scrolls-online",
+    "cached_at": "2026-01-04T23:03:21.097114"
+  },
+  "1348369691978108928": {
+    "game_id": "018d937e-f49d-7372-9c9b-c5e4a1a5e612",
+    "game_title": "King Of The Castle",
+    "itad_slug": "king-of-the-castle",
+    "cached_at": "2026-01-04T23:03:21.930889"
+  },
+  "1426270666050633729": {
+    "game_id": "018d937e-ea35-73f9-bbcd-54832af5b2ce",
+    "game_title": "Assassin's Creed Liberation HD",
+    "itad_slug": "assassins-creed-liberation-hd",
+    "cached_at": "2026-01-04T23:03:22.678653"
+  },
+  "1336049557653684416": {
+    "game_id": "018d937f-6e4c-7373-bd6b-00a9cf6d7211",
+    "game_title": "These Doomed Isles",
+    "itad_slug": "these-doomed-isles",
+    "cached_at": "2026-01-04T23:03:23.473703"
+  },
+  "1423399639255744522": {
+    "game_id": "018d937f-4b30-71db-a955-18758fe9e7c5",
+    "game_title": "Marvel's Spider-Man: Miles Morales",
+    "itad_slug": "marvels-spider-man-miles-morales",
+    "cached_at": "2026-01-04T23:03:24.343917"
+  },
+  "1423400974831058996": {
+    "game_id": "018d937f-6144-7057-ad1c-0e99a3a71797",
+    "game_title": "Hogwarts Legacy",
+    "itad_slug": "hogwarts-legacy",
+    "cached_at": "2026-01-04T23:03:25.084309"
+  },
+  "1426256852538097725": {
+    "game_id": "018d937f-4227-700c-9dbe-1190755ac02c",
+    "game_title": "Assassin's Creed Valhalla",
+    "itad_slug": "assassins-creed-valhalla",
+    "cached_at": "2026-01-04T23:03:25.806693"
+  },
+  "1426257646025052191": {
+    "game_id": "018d937e-fdd8-73fc-b6f2-669d6969f960",
+    "game_title": "Assassin's Creed Syndicate",
+    "itad_slug": "assassins-creed-syndicate",
+    "cached_at": "2026-01-04T23:03:26.534764"
+  },
+  "1426266511106117742": {
+    "game_id": "018d937f-246a-7339-8ccc-7bddae738345",
+    "game_title": "Assassin's Creed Origins",
+    "itad_slug": "assassins-creed-origins",
+    "cached_at": "2026-01-04T23:03:27.349590"
+  },
+  "1426270445635764417": {
+    "game_id": "018d937f-1204-72ca-a521-98f6e02e29d5",
+    "game_title": "Assassin's Creed\u2122 Director's Cut Edition",
+    "itad_slug": "assassins-creed-directors-cut-edition",
+    "cached_at": "2026-01-04T23:03:28.147000"
+  },
+  "1426270101447118868": {
+    "game_id": "018d937f-2767-73fb-8a5f-3c25c3fd6789",
+    "game_title": "Assassin's Creed\u00ae III Remastered",
+    "itad_slug": "assassins-creed-iii-remastered",
+    "cached_at": "2026-01-04T23:03:28.879440"
+  },
+  "1426254873221136536": {
+    "game_id": "018d937f-0184-7248-8d64-3c723c523111",
+    "game_title": "Assassin's Creed Odyssey",
+    "itad_slug": "assassins-creed-odyssey",
+    "cached_at": "2026-01-04T23:03:29.655070"
+  },
+  "1423400412169371648": {
+    "game_id": "018d937f-1304-7116-8fdf-d7aacd34cfb9",
+    "game_title": "The Outer Worlds",
+    "itad_slug": "the-outer-worlds",
+    "cached_at": "2026-01-04T23:03:30.413686"
+  },
+  "1423399216184688752": {
+    "game_id": "018d937f-781e-716d-acee-7650541ad533",
+    "game_title": "RESIDENT EVIL 2 (2019)",
+    "itad_slug": "resident-evil-2-2019",
+    "cached_at": "2026-01-04T23:03:31.129666"
+  },
+  "1458810142144598203": {
+    "game_id": "018d937e-f969-72ed-a245-152daff6edb7",
+    "game_title": "ASTRONEER",
+    "itad_slug": "astroneer",
+    "cached_at": "2026-01-08T20:02:21.038534"
+  },
+  "1458811993321373777": {
+    "game_id": "018d937f-043b-733c-b262-1cd8894e4787",
+    "game_title": "LEGO\u00ae Star Wars\u2122: The Skywalker Saga",
+    "itad_slug": "lego-star-wars-the-skywalker-saga",
+    "cached_at": "2026-01-08T20:02:22.430473"
+  },
+  "1458810638703923425": {
+    "game_id": "018d937f-51cf-71a2-8359-bde43efedad5",
+    "game_title": "Slime Rancher 2",
+    "itad_slug": "slime-rancher-2",
+    "cached_at": "2026-01-08T20:02:23.202262"
+  },
+  "1458809139336577057": {
+    "game_id": "018d937f-6ee8-7321-a387-d87af065f568",
+    "game_title": "ARC Raiders",
+    "itad_slug": "arc-raiders",
+    "cached_at": "2026-01-08T20:02:23.941656"
+  },
+  "1460405374933799175": {
+    "game_id": "018d937f-21f9-73ec-8659-31dabc9abc90",
+    "game_title": "The Forest",
+    "itad_slug": "the-forest",
+    "cached_at": "2026-01-13T12:48:13.349297"
+  },
+  "1460672604745765046": {
+    "game_id": "018d937f-6b8e-701a-8b52-fc6645051dd6",
+    "game_title": "Cities: Skylines II",
+    "itad_slug": "cities-skylines-ii",
+    "cached_at": "2026-01-13T20:02:30.691867"
+  },
+  "1460667092524077241": {
+    "game_id": "018d937e-f886-70e0-a872-4970e8bd9503",
+    "game_title": "Fallout 76",
+    "itad_slug": "fallout-76",
+    "cached_at": "2026-01-13T20:02:31.549076"
+  },
+  "1460640113171370208": {
+    "game_id": "018d937f-615e-70be-9403-5384464c6f1f",
+    "game_title": "Sons Of The Forest",
+    "itad_slug": "sons-of-the-forest",
+    "cached_at": "2026-01-13T20:02:32.365898"
+  },
+  "1460642758971752552": {
+    "game_id": "018d937f-7b20-72f6-a2de-dc2ff64bae95",
+    "game_title": "The Last of Us Part II Remastered",
+    "itad_slug": "the-last-of-us-part-ii-remastered",
+    "cached_at": "2026-01-13T20:02:33.345572"
+  },
+  "1460643388897493025": {
+    "game_id": "018d937f-1d10-738e-a02f-67185816bae5",
+    "game_title": "Mirror's Edge",
+    "itad_slug": "mirrors-edge",
+    "cached_at": "2026-01-13T20:02:34.143016"
+  },
+  "1460640819223466005": {
+    "game_id": "018d937f-3a24-70e6-8282-fe02b3f76068",
+    "game_title": "Timberborn",
+    "itad_slug": "timberborn",
+    "cached_at": "2026-01-13T20:02:34.949524"
+  },
+  "1460671860680425472": {
+    "game_id": "018d937e-ff65-73f8-8d14-410ce85fa304",
+    "game_title": "Cities: Skylines",
+    "itad_slug": "cities-skylines",
+    "cached_at": "2026-01-13T20:02:35.705135"
+  },
+  "1460666110298034341": {
+    "game_id": "018d937f-039b-724c-b8fa-1766fbdf4ea9",
+    "game_title": "Fallout 2: A Post Nuclear Role Playing Game",
+    "itad_slug": "fallout-2-a-post-nuclear-role-playing-game",
+    "cached_at": "2026-01-13T20:02:36.449210"
+  },
+  "1460664245363409051": {
+    "game_id": "018d937f-0896-71b1-94d9-82725d1e320a",
+    "game_title": "Fallout\u00ae: New Vegas\u2122",
+    "itad_slug": "fallout-new-vegas",
+    "cached_at": "2026-01-13T20:02:37.297231"
+  },
+  "1460665187601485950": {
+    "game_id": "018d937f-2237-7301-a0d8-7074fb89a8d0",
+    "game_title": "Fallout: A Post Nuclear Role Playing Game",
+    "itad_slug": "fallout-a-post-nuclear-role-playing-game",
+    "cached_at": "2026-01-13T20:02:38.095976"
+  },
+  "1460646379746623685": {
+    "game_id": "018d937f-0a0e-7329-8025-9daca67610a4",
+    "game_title": "Garry's Mod",
+    "itad_slug": "garrys-mod",
+    "cached_at": "2026-01-13T20:02:38.895893"
+  },
+  "1460666606924595434": {
+    "game_id": "018d937f-03d8-729c-8f6d-34d2c739e6ba",
+    "game_title": "Fallout 3",
+    "itad_slug": "fallout-3",
+    "cached_at": "2026-01-13T20:02:39.653142"
+  },
+  "1460644958926147635": {
+    "game_id": "018d937f-221a-7213-8be2-69d6b290e48c",
+    "game_title": "Mirror's Edge\u2122 Catalyst",
+    "itad_slug": "mirrors-edge-catalyst",
+    "cached_at": "2026-01-13T20:02:40.454504"
+  },
+  "1464693635051290726": {
+    "game_id": "018d937f-17cf-70b3-a63b-970e1ffd1c31",
+    "game_title": "Plants vs. Zombies\u2122 Garden Warfare 2: Deluxe Edition",
+    "itad_slug": "plants-vs-zombies-garden-warfare-2-deluxe-edition",
+    "cached_at": "2026-01-24T20:02:21.471079"
+  },
+  "1464655273431011328": {
+    "game_id": "018d937f-5c70-7304-b0fd-490c637a583c",
+    "game_title": "WARNO",
+    "itad_slug": "warno",
+    "cached_at": "2026-01-24T20:02:22.304310"
+  },
+  "1464684191705727178": {
+    "game_id": "018d937f-0e7c-736e-9f47-1664d7d73b6d",
+    "game_title": "Just Cause",
+    "itad_slug": "just-cause",
+    "cached_at": "2026-01-24T20:02:23.093688"
+  },
+  "1464684725464731648": {
+    "game_id": "018d937e-f9fc-7308-8e8c-86a79602112d",
+    "game_title": "Just Cause 2",
+    "itad_slug": "just-cause-2",
+    "cached_at": "2026-01-24T20:02:23.882964"
+  },
+  "1464685212553318614": {
+    "game_id": "018d937f-17f6-721f-8f97-9ca83bdd15a4",
+    "game_title": "Just Cause\u2122 3",
+    "itad_slug": "just-cause-3",
+    "cached_at": "2026-01-24T20:02:24.593124"
+  },
+  "1464685923970060368": {
+    "game_id": "018d937f-3a83-737f-9eb5-633c5134b143",
+    "game_title": "Just Cause\u2122 4 Reloaded Edition",
+    "itad_slug": "just-cause-4-reloaded-edition",
+    "cached_at": "2026-01-24T20:02:25.437571"
+  },
+  "1464687166746660977": {
+    "game_id": "018d937f-32b8-71e2-83a7-4ba95729e152",
+    "game_title": "Company of Heroes",
+    "itad_slug": "company-of-heroes",
+    "cached_at": "2026-01-24T20:02:26.234307"
+  },
+  "1464690275887747184": {
+    "game_id": "018d937e-ea01-7377-b6b7-2cb0d668e8f0",
+    "game_title": "Company of Heroes 2",
+    "itad_slug": "company-of-heroes-2",
+    "cached_at": "2026-01-24T20:02:26.991801"
+  },
+  "1464690860766789808": {
+    "game_id": "018d937f-527c-73d1-8977-3d30c259ee4e",
+    "game_title": "Company of Heroes 3",
+    "itad_slug": "company-of-heroes-3",
+    "cached_at": "2026-01-24T20:02:27.849668"
+  }
+}

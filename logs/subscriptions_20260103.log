@@ -1,0 +1,806 @@
+2026-01-03 00:08:40 | [32m✅ INFO[0m | subscriptions | Logged in as ITAD Promotions#2121
+2026-01-03 00:08:41 | [32m✅ INFO[0m | subscriptions | Fetching archived threads...
+2026-01-03 00:08:41 | [32m✅ INFO[0m | subscriptions | Checking 114 total threads (active + archived)
+
+2026-01-03 00:08:41 | [32m✅ INFO[0m | subscriptions | [1/114] Checking: Assassin's Creed 2 (2009)
+2026-01-03 00:08:42 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:42 | [32m✅ INFO[0m | subscriptions | [2/114] Checking: Resident Evil Village (2021)
+2026-01-03 00:08:42 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:42 | [32m✅ INFO[0m | subscriptions | [3/114] Checking: Potion Tycoon (2023)
+2026-01-03 00:08:42 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:42 | [32m✅ INFO[0m | subscriptions | [4/114] Checking: I Am Future (2023)
+2026-01-03 00:08:42 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:42 | [32m✅ INFO[0m | subscriptions | [5/114] Checking: UBOAT (2019)
+2026-01-03 00:08:43 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:43 | [32m✅ INFO[0m | subscriptions | [6/114] Checking: Beyond Two Souls (2013)
+2026-01-03 00:08:43 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:43 | [32m✅ INFO[0m | subscriptions | [7/114] Checking: Inn Tycoon (2024)
+2026-01-03 00:08:43 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:43 | [32m✅ INFO[0m | subscriptions | [8/114] Checking: Diplomacy is Not an Option
+2026-01-03 00:08:43 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:43 | [32m✅ INFO[0m | subscriptions | [9/114] Checking: Assassin's Creed Rogue (2014)
+2026-01-03 00:08:44 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:44 | [32m✅ INFO[0m | subscriptions | [10/114] Checking: DOOM Eternal (2020)
+2026-01-03 00:08:44 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:44 | [32m✅ INFO[0m | subscriptions | [11/114] Checking: Construction Simulator (2022)
+2026-01-03 00:08:44 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:08:44 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'construction-simulator':
+2026-01-03 00:08:44 | [32m✅ INFO[0m | subscriptions |       1. 'Construction Simulator 2015' (slug: construction-simulator-2015)
+2026-01-03 00:08:44 | [32m✅ INFO[0m | subscriptions |       2. 'Construction Simulator' (slug: construction-simulator)
+2026-01-03 00:08:44 | [32m✅ INFO[0m | subscriptions |       3. 'Construction Simulator 2015: Vertical Skyline' (slug: construction-simulator-2015-vertical-skyline)
+2026-01-03 00:08:44 | [32m✅ INFO[0m | subscriptions |       4. 'Euro Truck Simulator 2 - Volvo Construction Equipment' (slug: euro-truck-simulator-2-volvo-construction-equipment)
+2026-01-03 00:08:44 | [32m✅ INFO[0m | subscriptions |       5. 'Construction Simulator 2015: St. John's Hospital Fuchsberg' (slug: construction-simulator-2015-st-johns-hospital-fuchsberg)
+2026-01-03 00:08:44 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Construction Simulator (exact match, score: 100)
+2026-01-03 00:08:44 | DEBUG    | subscriptions |      Slug comparison: 'construction-simulator' vs 'construction-simulator'
+2026-01-03 00:08:44 | [32m✅ INFO[0m | subscriptions |   💰 €12.78 (-57%) 
+2026-01-03 00:08:44 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 00:08:44 | [32m✅ INFO[0m | subscriptions | [12/114] Checking: Cyberpunk 2077 (2019)
+2026-01-03 00:08:45 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:08:45 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'cyberpunk-2077':
+2026-01-03 00:08:45 | [32m✅ INFO[0m | subscriptions |       1. 'Cyberpunk 2077' (slug: cyberpunk-2077)
+2026-01-03 00:08:45 | [32m✅ INFO[0m | subscriptions |       2. 'Cyberpunk 2077: Phantom Liberty' (slug: cyberpunk-2077-phantom-liberty)
+2026-01-03 00:08:45 | [32m✅ INFO[0m | subscriptions |       3. 'Cyberpunk 2077 Bonus Content' (slug: cyberpunk-2077-bonus-content)
+2026-01-03 00:08:45 | [32m✅ INFO[0m | subscriptions |       4. 'Cyberpunk 2077: Ultimate Edition' (slug: cyberpunk-2077-ultimate-edition)
+2026-01-03 00:08:45 | [32m✅ INFO[0m | subscriptions |       5. 'Cyberpunk 2077 REDmod' (slug: cyberpunk-2077-redmod)
+2026-01-03 00:08:45 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Cyberpunk 2077 (exact match, score: 100)
+2026-01-03 00:08:45 | DEBUG    | subscriptions |      Slug comparison: 'cyberpunk-2077' vs 'cyberpunk-2077'
+2026-01-03 00:08:45 | [32m✅ INFO[0m | subscriptions |   💰 €20.99 (-65%) 
+2026-01-03 00:08:45 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 00:08:45 | [32m✅ INFO[0m | subscriptions | [13/114] Checking: The Witcher 3: Wild Hunt (2015)
+2026-01-03 00:08:45 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:45 | [32m✅ INFO[0m | subscriptions | [14/114] Checking: Half-Life: Alyx (2020)
+2026-01-03 00:08:46 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:46 | [32m✅ INFO[0m | subscriptions | [15/114] Checking: Nier: Automata™ Game Of The Yorha Edition (2017)
+2026-01-03 00:08:46 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:46 | [32m✅ INFO[0m | subscriptions | [16/114] Checking: Assetto Corsa Rally (2025)
+2026-01-03 00:08:46 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:46 | [32m✅ INFO[0m | subscriptions | [17/114] Checking: Fallout 4 (2015)
+2026-01-03 00:08:46 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:46 | [32m✅ INFO[0m | subscriptions | [18/114] Checking: Sekiro™: Shadows Die Twice - GOTY Edition (2019)
+2026-01-03 00:08:46 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:46 | [32m✅ INFO[0m | subscriptions | [19/114] Checking: Back 4 Blood (2021)
+2026-01-03 00:08:47 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:47 | [32m✅ INFO[0m | subscriptions | [20/114] Checking: No Man's Sky (2016)
+2026-01-03 00:08:47 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:08:47 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 3 results for slug 'no-mans-sky':
+2026-01-03 00:08:47 | [32m✅ INFO[0m | subscriptions |       1. 'No Man's Sky' (slug: no-mans-sky)
+2026-01-03 00:08:47 | [32m✅ INFO[0m | subscriptions |       2. 'No Man's Sky Exclusive Bundle' (slug: no-mans-sky-exclusive-bundle)
+2026-01-03 00:08:47 | [32m✅ INFO[0m | subscriptions |       3. 'Hello Games (No Man's Sky) Exclusive Bundle' (slug: hello-games-no-mans-sky-exclusive-bundle)
+2026-01-03 00:08:47 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: No Man's Sky (exact match, score: 100)
+2026-01-03 00:08:47 | DEBUG    | subscriptions |      Slug comparison: 'no-mans-sky' vs 'no-mans-sky'
+2026-01-03 00:08:47 | [32m✅ INFO[0m | subscriptions |   💰 €17.21 (-71%) 
+2026-01-03 00:08:47 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 00:08:47 | [32m✅ INFO[0m | subscriptions | [21/114] Checking: The Last of Us™ Part I (2023)
+2026-01-03 00:08:48 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:48 | [32m✅ INFO[0m | subscriptions | [22/114] Checking: Planet Zoo (2019)
+2026-01-03 00:08:48 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:08:48 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'planet-zoo':
+2026-01-03 00:08:48 | [32m✅ INFO[0m | subscriptions |       1. 'Planet Zoo' (slug: planet-zoo)
+2026-01-03 00:08:48 | [32m✅ INFO[0m | subscriptions |       2. 'Planet Zoo: Arctic Pack' (slug: planet-zoo-arctic-pack)
+2026-01-03 00:08:48 | [32m✅ INFO[0m | subscriptions |       3. 'Planet Zoo: Deluxe Upgrade Pack' (slug: planet-zoo-deluxe-upgrade-pack)
+2026-01-03 00:08:48 | [32m✅ INFO[0m | subscriptions |       4. 'Planet Zoo: Aquatic Pack' (slug: planet-zoo-aquatic-pack)
+2026-01-03 00:08:48 | [32m✅ INFO[0m | subscriptions |       5. 'Planet Zoo: Australia Pack' (slug: planet-zoo-australia-pack)
+2026-01-03 00:08:48 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Planet Zoo (exact match, score: 100)
+2026-01-03 00:08:48 | DEBUG    | subscriptions |      Slug comparison: 'planet-zoo' vs 'planet-zoo'
+2026-01-03 00:08:48 | [32m✅ INFO[0m | subscriptions |   💰 €4.49 (-90%) 🔥HL
+2026-01-03 00:08:48 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 00:08:48 | [32m✅ INFO[0m | subscriptions | [23/114] Checking: Assassin's Creed Revelations (2011)
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions | [24/114] Checking: Sea of Thieves (2020)
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'sea-of-thieves':
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |       1. 'Sea of Thieves' (slug: sea-of-thieves)
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |       2. 'Sea of Thieves: Athena's Fortune Audiobook' (slug: sea-of-thieves-athenas-fortune-audiobook)
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |       3. 'Sea of Thieves Original Soundtrack - 2024 Edition' (slug: sea-of-thieves-original-soundtrack-2024-edition)
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |       4. 'The Rough Guide to Sea of Thieves eBook' (slug: the-rough-guide-to-sea-of-thieves-ebook)
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |       5. 'Sea of Thieves Audiobook' (slug: sea-of-thieves-audiobook)
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Sea of Thieves (exact match, score: 100)
+2026-01-03 00:08:49 | DEBUG    | subscriptions |      Slug comparison: 'sea-of-thieves' vs 'sea-of-thieves'
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |   💰 €13.99 (-65%) 🔥HL
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions | [25/114] Checking: Jurassic World Evolution 3 (2025)
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'jurassic-world-evolution-3':
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |       1. 'Jurassic World Evolution 3' (slug: jurassic-world-evolution-3)
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |       2. 'Jurassic World Evolution 3: Wetlands' (slug: jurassic-world-evolution-3-wetlands)
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |       3. 'Jurassic World Evolution 3: Deluxe Edition' (slug: jurassic-world-evolution-3-deluxe-edition)
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |       4. 'Jurassic World Evolution 3: Premium Edition' (slug: jurassic-world-evolution-3-premium-edition)
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |       5. 'Jurassic World Evolution 3: Deluxe Upgrade Pack' (slug: jurassic-world-evolution-3-deluxe-upgrade-pack)
+2026-01-03 00:08:49 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Jurassic World Evolution 3 (exact match, score: 100)
+2026-01-03 00:08:49 | DEBUG    | subscriptions |      Slug comparison: 'jurassic-world-evolution-3' vs 'jurassic-world-evolution-3'
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions |   💰 €42.34 (-29%) 🔥HL
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions | [26/114] Checking: Contraband Police (2023)
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'contraband-police':
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions |       1. 'Contraband Police' (slug: contraband-police)
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions |       2. 'Contraband Police: Prologue' (slug: contraband-police-prologue)
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions |       3. 'Contraband Police - Crimson Fall' (slug: contraband-police-crimson-fall)
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions |       4. 'Contraband Police and Cash Cleaner Simulator Bundle' (slug: contraband-police-and-cash-cleaner-simulator-bundle)
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions |       5. 'Used Cars Simulator and Contraband Police' (slug: used-cars-simulator-and-contraband-police)
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Contraband Police (exact match, score: 100)
+2026-01-03 00:08:50 | DEBUG    | subscriptions |      Slug comparison: 'contraband-police' vs 'contraband-police'
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions |   💰 €13.49 (-55%) 🔥HL
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions | [27/114] Checking: Portal 2 (2011)
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:50 | [32m✅ INFO[0m | subscriptions | [28/114] Checking: Test Drive Unlimited Solar Crown
+2026-01-03 00:08:51 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:51 | [32m✅ INFO[0m | subscriptions | [29/114] Checking: Shadows of Doubt (2023)
+2026-01-03 00:08:51 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:51 | [32m✅ INFO[0m | subscriptions | [30/114] Checking: Assetto Corsa (2014)
+2026-01-03 00:08:51 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:51 | [32m✅ INFO[0m | subscriptions | [31/114] Checking: Portal (2007)
+2026-01-03 00:08:51 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:51 | [32m✅ INFO[0m | subscriptions | [32/114] Checking: Red Dead Redemption (2024)
+2026-01-03 00:08:52 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:08:52 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'red-dead-redemption':
+2026-01-03 00:08:52 | [32m✅ INFO[0m | subscriptions |       1. 'Red Dead Redemption 2' (slug: red-dead-redemption-2)
+2026-01-03 00:08:52 | [32m✅ INFO[0m | subscriptions |       2. 'Red Dead Redemption' (slug: red-dead-redemption)
+2026-01-03 00:08:52 | [32m✅ INFO[0m | subscriptions |       3. 'Red Dead Redemption 2: Ultimate Edition' (slug: red-dead-redemption-2-ultimate-edition)
+2026-01-03 00:08:52 | [32m✅ INFO[0m | subscriptions |       4. 'Red Dead Redemption & Red Dead Redemption 2 Bundle' (slug: red-dead-redemption-and-red-dead-redemption-2-bundle)
+2026-01-03 00:08:52 | [32m✅ INFO[0m | subscriptions |       5. 'Boss Fight Books - Red Dead Redemption' (slug: boss-fight-books-red-dead-redemption)
+2026-01-03 00:08:52 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Red Dead Redemption (exact match, score: 100)
+2026-01-03 00:08:52 | DEBUG    | subscriptions |      Slug comparison: 'red-dead-redemption' vs 'red-dead-redemption'
+2026-01-03 00:08:52 | [32m✅ INFO[0m | subscriptions |   💰 €21.50 (-57%) 🔥HL
+2026-01-03 00:08:52 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 00:08:52 | [32m✅ INFO[0m | subscriptions | [33/114] Checking: Watch_Dogs (2014)
+2026-01-03 00:08:52 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:52 | [32m✅ INFO[0m | subscriptions | [34/114] Checking: Dead by Daylight (2016)
+2026-01-03 00:08:53 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:53 | [32m✅ INFO[0m | subscriptions | [35/114] Checking: Star Wars Outlaws
+2026-01-03 00:08:53 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:53 | [32m✅ INFO[0m | subscriptions | [36/114] Checking: Red Dead Redemption 2 (2018)
+2026-01-03 00:08:53 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:53 | [32m✅ INFO[0m | subscriptions | [37/114] Checking: The Elder Scrolls V: Skyrim Special Edition (2016)
+2026-01-03 00:08:54 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:08:54 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 1 results for slug 'the-elder-scrolls-v-skyrim-special-edition':
+2026-01-03 00:08:54 | [32m✅ INFO[0m | subscriptions |       1. 'The Elder Scrolls V: Skyrim Special Edition' (slug: the-elder-scrolls-v-skyrim-special-edition)
+2026-01-03 00:08:54 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: The Elder Scrolls V: Skyrim Special Edition (exact match, score: 100)
+2026-01-03 00:08:54 | DEBUG    | subscriptions |      Slug comparison: 'the-elder-scrolls-v-skyrim-special-edition' vs 'the-elder-scrolls-v-skyrim-special-edition'
+2026-01-03 00:08:54 | [32m✅ INFO[0m | subscriptions |   💰 €7.89 (-77%) 
+2026-01-03 00:08:54 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 00:08:54 | [32m✅ INFO[0m | subscriptions | [38/114] Checking: Assassin's Creed Shadows (2024)
+2026-01-03 00:08:54 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:54 | [32m✅ INFO[0m | subscriptions | [39/114] Checking: Necroking (2024)
+2026-01-03 00:08:54 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:54 | [32m✅ INFO[0m | subscriptions | [40/114] Checking: Detroit: Become Human (2018)
+2026-01-03 00:08:55 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:08:55 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 1 results for slug 'detroit-become-human':
+2026-01-03 00:08:55 | [32m✅ INFO[0m | subscriptions |       1. 'Detroit: Become Human' (slug: detroit-become-human)
+2026-01-03 00:08:55 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Detroit: Become Human (exact match, score: 100)
+2026-01-03 00:08:55 | DEBUG    | subscriptions |      Slug comparison: 'detroit-become-human' vs 'detroit-become-human'
+2026-01-03 00:08:55 | [32m✅ INFO[0m | subscriptions |   💰 €3.99 (-90%) 
+2026-01-03 00:08:55 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 00:08:55 | [32m✅ INFO[0m | subscriptions | [41/114] Checking: PEAK (2025)
+2026-01-03 00:08:55 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:08:56 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'peak':
+2026-01-03 00:08:56 | [32m✅ INFO[0m | subscriptions |       1. 'Peaky Blinders: Mastermind' (slug: peaky-blinders-mastermind)
+2026-01-03 00:08:56 | [32m✅ INFO[0m | subscriptions |       2. 'PEAK' (slug: peak)
+2026-01-03 00:08:56 | [32m✅ INFO[0m | subscriptions |       3. 'Borderlands 2: Ultimate Vault Hunter Upgrade Pack 2: Digistruct Peak Challenge' (slug: borderlands-2-ultimate-vault-hunter-upgrade-pack-2-digistruct-peak-challenge)
+2026-01-03 00:08:56 | [32m✅ INFO[0m | subscriptions |       4. 'Off-Peak' (slug: off-peak)
+2026-01-03 00:08:56 | [32m✅ INFO[0m | subscriptions |       5. 'Bonfire Peaks' (slug: bonfire-peaks)
+2026-01-03 00:08:56 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: PEAK (exact match, score: 100)
+2026-01-03 00:08:56 | DEBUG    | subscriptions |      Slug comparison: 'peak' vs 'peak'
+2026-01-03 00:08:56 | [32m✅ INFO[0m | subscriptions |   💰 €3.74 (-50%) 
+2026-01-03 00:08:56 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 00:08:56 | [32m✅ INFO[0m | subscriptions | [42/114] Checking: Escape from Tarkov
+2026-01-03 00:08:57 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:57 | [32m✅ INFO[0m | subscriptions | [43/114] Checking: Squirrel with a Gun (2024)
+2026-01-03 00:08:58 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:58 | [32m✅ INFO[0m | subscriptions | [44/114] Checking: Hollow Knight (2017)
+2026-01-03 00:08:58 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:58 | [32m✅ INFO[0m | subscriptions | [45/114] Checking: Grand Theft Auto V (2017)
+2026-01-03 00:08:58 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:58 | [32m✅ INFO[0m | subscriptions | [46/114] Checking: Murky Divers (2024)
+2026-01-03 00:08:58 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:58 | [32m✅ INFO[0m | subscriptions | [47/114] Checking: Kingdom Come: Deliverance II (2024)
+2026-01-03 00:08:59 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:59 | [32m✅ INFO[0m | subscriptions | [48/114] Checking: Metro: Last Light Redux (2014)
+2026-01-03 00:08:59 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:08:59 | [32m✅ INFO[0m | subscriptions | [49/114] Checking: God of War: Ragnarök (2024)
+2026-01-03 00:08:59 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:08:59 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 4 results for slug 'god-of-war-ragnarok':
+2026-01-03 00:08:59 | [32m✅ INFO[0m | subscriptions |       1. 'God of War Ragnarök' (slug: god-of-war-ragnarok)
+2026-01-03 00:08:59 | [32m✅ INFO[0m | subscriptions |       2. 'God of War Ragnarök Digital Deluxe Edition' (slug: god-of-war-ragnarok-digital-deluxe-edition)
+2026-01-03 00:08:59 | [32m✅ INFO[0m | subscriptions |       3. 'God of War Ragnarök - Digital Deluxe Edition Upgrade' (slug: god-of-war-ragnarok-digital-deluxe-edition-upgrade)
+2026-01-03 00:08:59 | [32m✅ INFO[0m | subscriptions |       4. 'God of War Ragnarök - Deluxe Edition' (slug: god-of-war-ragnarok-deluxe-edition)
+2026-01-03 00:08:59 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: God of War Ragnarök (exact match, score: 100)
+2026-01-03 00:08:59 | DEBUG    | subscriptions |      Slug comparison: 'god-of-war-ragnarok' vs 'god-of-war-ragnarok'
+2026-01-03 00:09:00 | [32m✅ INFO[0m | subscriptions |   💰 €35.85 (-40%) 🔥HL
+2026-01-03 00:09:00 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 00:09:00 | [32m✅ INFO[0m | subscriptions | [50/114] Checking: Baldur's Gate 3 (2023)
+2026-01-03 00:09:00 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:00 | [32m✅ INFO[0m | subscriptions | [51/114] Checking: ARK: Survival Ascended (2023)
+2026-01-03 00:09:00 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:00 | [32m✅ INFO[0m | subscriptions | [52/114] Checking: Hearts of Iron IV (2016)
+2026-01-03 00:09:00 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:00 | [32m✅ INFO[0m | subscriptions | [53/114] ⏭️ Skipping: Information (ignored)
+2026-01-03 00:09:00 | [32m✅ INFO[0m | subscriptions | [54/114] Checking: Marvel’s Spider-Man Remastered (2022)
+2026-01-03 00:09:01 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:09:01 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 2 results for slug 'marvels-spider-man-remastered':
+2026-01-03 00:09:01 | [32m✅ INFO[0m | subscriptions |       1. 'Marvel's Spider-Man Remastered' (slug: marvels-spider-man-remastered)
+2026-01-03 00:09:01 | [32m✅ INFO[0m | subscriptions |       2. 'Marvel's Spider-Man Remastered - Commercial License' (slug: marvels-spider-man-remastered-commercial-license)
+2026-01-03 00:09:01 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Marvel's Spider-Man Remastered (exact match, score: 100)
+2026-01-03 00:09:01 | DEBUG    | subscriptions |      Slug comparison: 'marvels-spider-man-remastered' vs 'marvels-spider-man-remastered'
+2026-01-03 00:09:01 | [32m✅ INFO[0m | subscriptions |   💰 €19.04 (-68%) 🔥HL
+2026-01-03 00:09:01 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 00:09:01 | [32m✅ INFO[0m | subscriptions | [55/114] Checking: Beholder (2016)
+2026-01-03 00:09:01 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:01 | [32m✅ INFO[0m | subscriptions | [56/114] Checking: LEGO The Hobbit (2014)
+2026-01-03 00:09:01 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:01 | [32m✅ INFO[0m | subscriptions | [57/114] Checking: Resident Evil 7 Biohazard (2017)
+2026-01-03 00:09:02 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:02 | [32m✅ INFO[0m | subscriptions | [58/114] Checking: Assassin's Creed Brotherhood (2011)
+2026-01-03 00:09:02 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:02 | [32m✅ INFO[0m | subscriptions | [59/114] Checking: Borderlands 2 (2012)
+2026-01-03 00:09:02 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:02 | [32m✅ INFO[0m | subscriptions | [60/114] Checking: Stray (2022)
+2026-01-03 00:09:02 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'stray':
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |       1. 'Stray' (slug: stray)
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |       2. 'Stray Gods: The Roleplaying Musical' (slug: stray-gods-the-roleplaying-musical)
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |       3. 'Strayed Lights' (slug: strayed-lights)
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |       4. 'Stray Blade' (slug: stray-blade)
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |       5. 'Stray Cat Crossing' (slug: stray-cat-crossing)
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Stray (exact match, score: 100)
+2026-01-03 00:09:03 | DEBUG    | subscriptions |      Slug comparison: 'stray' vs 'stray'
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |   💰 €12.69 (-55%) 
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions | [61/114] Checking: Watch Dogs: Legion (2020)
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'watch-dogs-legion':
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |       1. 'Watch Dogs: Legion' (slug: watch-dogs-legion)
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |       2. 'Watch Dogs: Legion - Bloodline' (slug: watch-dogs-legion-bloodline)
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |       3. 'Watch Dogs: Legion - Season Pass' (slug: watch-dogs-legion-season-pass)
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |       4. 'Watch Dogs: Legion Ultimate Edition' (slug: watch-dogs-legion-ultimate-edition)
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |       5. 'Watch Dogs: Legion Gold Edition' (slug: watch-dogs-legion-gold-edition)
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Watch Dogs: Legion (exact match, score: 100)
+2026-01-03 00:09:03 | DEBUG    | subscriptions |      Slug comparison: 'watch-dogs-legion' vs 'watch-dogs-legion'
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |   💰 €4.90 (-90%) 
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 00:09:03 | [32m✅ INFO[0m | subscriptions | [62/114] Checking: HELLDIVERS™ 2 (2024)
+2026-01-03 00:09:04 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:04 | [32m✅ INFO[0m | subscriptions | [63/114] Checking: Frostpunk 2 (2024)
+2026-01-03 00:09:04 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:04 | [32m✅ INFO[0m | subscriptions | [64/114] Checking: Left 4 Dead 2 (2009)
+2026-01-03 00:09:04 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:04 | [32m✅ INFO[0m | subscriptions | [65/114] Checking: Terraria (2011)
+2026-01-03 00:09:04 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:04 | [32m✅ INFO[0m | subscriptions | [66/114] Checking: Elden Ring (2022)
+2026-01-03 00:09:05 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:05 | [32m✅ INFO[0m | subscriptions | [67/114] Checking: LEGO Harry Potter Collection (2024)
+2026-01-03 00:09:05 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:05 | [32m✅ INFO[0m | subscriptions | [68/114] Checking: Ready or Not (2021)
+2026-01-03 00:09:05 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:09:05 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'ready-or-not':
+2026-01-03 00:09:05 | [32m✅ INFO[0m | subscriptions |       1. 'Ready Or Not' (slug: ready-or-not)
+2026-01-03 00:09:05 | [32m✅ INFO[0m | subscriptions |       2. 'Ready or Not: Dark Waters' (slug: ready-or-not-dark-waters)
+2026-01-03 00:09:05 | [32m✅ INFO[0m | subscriptions |       3. 'Ready or Not: Home Invasion' (slug: ready-or-not-home-invasion)
+2026-01-03 00:09:05 | [32m✅ INFO[0m | subscriptions |       4. 'Ready or Not: LSPD Bundle' (slug: ready-or-not-lspd-bundle)
+2026-01-03 00:09:05 | [32m✅ INFO[0m | subscriptions |       5. 'Ready or Not: Home Invasion Bundle' (slug: ready-or-not-home-invasion-bundle)
+2026-01-03 00:09:05 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Ready Or Not (exact match, score: 100)
+2026-01-03 00:09:05 | DEBUG    | subscriptions |      Slug comparison: 'ready-or-not' vs 'ready-or-not'
+2026-01-03 00:09:06 | [32m✅ INFO[0m | subscriptions |   💰 €25.53 (-40%) 
+2026-01-03 00:09:06 | [32m✅ INFO[0m | subscriptions |   ⭐ Doesn't meet criteria
+2026-01-03 00:09:06 | [32m✅ INFO[0m | subscriptions | [69/114] Checking: Hell Let Loose (2019)
+2026-01-03 00:09:06 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:06 | [32m✅ INFO[0m | subscriptions | [70/114] Checking: Human: Fall Flat (2016)
+2026-01-03 00:09:06 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:06 | [32m✅ INFO[0m | subscriptions | [71/114] Checking: Manor Lords (2023)
+2026-01-03 00:09:06 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:06 | [32m✅ INFO[0m | subscriptions | [72/114] Checking: Marvel's Spider-Man 2 (2025)
+2026-01-03 00:09:06 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:09:07 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 3 results for slug 'marvels-spider-man-2':
+2026-01-03 00:09:07 | [32m✅ INFO[0m | subscriptions |       1. 'Marvel's Spider-Man 2' (slug: marvels-spider-man-2)
+2026-01-03 00:09:07 | [32m✅ INFO[0m | subscriptions |       2. 'Marvel's Spider-Man 2 - Digital Deluxe Upgrade' (slug: marvels-spider-man-2-digital-deluxe-upgrade)
+2026-01-03 00:09:07 | [32m✅ INFO[0m | subscriptions |       3. 'Marvel's Spider-Man 2 Digital Deluxe Edition' (slug: marvels-spider-man-2-digital-deluxe-edition)
+2026-01-03 00:09:07 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Marvel's Spider-Man 2 (exact match, score: 100)
+2026-01-03 00:09:07 | DEBUG    | subscriptions |      Slug comparison: 'marvels-spider-man-2' vs 'marvels-spider-man-2'
+2026-01-03 00:09:07 | [32m✅ INFO[0m | subscriptions |   💰 €43.06 (-25%) 
+2026-01-03 00:09:07 | [32m✅ INFO[0m | subscriptions |   ⭐ Doesn't meet criteria
+2026-01-03 00:09:07 | [32m✅ INFO[0m | subscriptions | [73/114] Checking: Stardew Valley (2016)
+2026-01-03 00:09:07 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:07 | [32m✅ INFO[0m | subscriptions | [74/114] Checking: RimWorld (2018)
+2026-01-03 00:09:07 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:07 | [32m✅ INFO[0m | subscriptions | [75/114] Checking: Sid Meier's Civilization® VII (2025)
+2026-01-03 00:09:08 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:08 | [32m✅ INFO[0m | subscriptions | [76/114] Checking: Party Animals (2023)
+2026-01-03 00:09:08 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 00:09:08 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'party-animals':
+2026-01-03 00:09:08 | [32m✅ INFO[0m | subscriptions |       1. 'Party Animals' (slug: party-animals)
+2026-01-03 00:09:08 | [32m✅ INFO[0m | subscriptions |       2. 'Party Animals - Deluxe Pack' (slug: party-animals-deluxe-pack)
+2026-01-03 00:09:08 | [32m✅ INFO[0m | subscriptions |       3. 'Party Animals Deluxe Edition' (slug: party-animals-deluxe-edition)
+2026-01-03 00:09:08 | [32m✅ INFO[0m | subscriptions |       4. 'Party Animals Deluxe' (slug: party-animals-deluxe)
+2026-01-03 00:09:08 | [32m✅ INFO[0m | subscriptions |       5. 'Party Animals X Human Fall Flat' (slug: party-animals-x-human-fall-flat)
+2026-01-03 00:09:08 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Party Animals (exact match, score: 100)
+2026-01-03 00:09:08 | DEBUG    | subscriptions |      Slug comparison: 'party-animals' vs 'party-animals'
+2026-01-03 00:09:08 | [32m✅ INFO[0m | subscriptions |   💰 €10.79 (-40%) 
+2026-01-03 00:09:08 | [32m✅ INFO[0m | subscriptions |   ⭐ Doesn't meet criteria
+2026-01-03 00:09:08 | [32m✅ INFO[0m | subscriptions | [77/114] Checking: Watch_Dogs 2 (2016)
+2026-01-03 00:09:08 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:08 | [32m✅ INFO[0m | subscriptions | [78/114] Checking: Foundation (2025)
+2026-01-03 00:09:09 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:09 | [32m✅ INFO[0m | subscriptions | [79/114] Checking: 7 Days to Die (2024)
+2026-01-03 00:09:09 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:09 | [32m✅ INFO[0m | subscriptions | [80/114] Checking: Smite (2015)
+2026-01-03 00:09:09 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:09 | [32m✅ INFO[0m | subscriptions | [81/114] Checking: Monster Hunter: World (2018)
+2026-01-03 00:09:09 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:09 | [32m✅ INFO[0m | subscriptions | [82/114] Checking: Resident Evil 4 (2023)
+2026-01-03 00:09:10 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:10 | [32m✅ INFO[0m | subscriptions | [83/114] Checking: Assassin's Creed Unity (2014)
+2026-01-03 00:09:10 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:10 | [32m✅ INFO[0m | subscriptions | [84/114] Checking: Assassin's Creed Mirage (2022)
+2026-01-03 00:09:10 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:10 | [32m✅ INFO[0m | subscriptions | [85/114] Checking: Tom Clancy's Rainbow Six Siege (2015)
+2026-01-03 00:09:10 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:10 | [32m✅ INFO[0m | subscriptions | [86/114] Checking: Assassin's Creed IV: Black Flag (2013)
+2026-01-03 00:09:11 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:11 | [32m✅ INFO[0m | subscriptions | [87/114] Checking: Payday 2 (2013)
+2026-01-03 00:09:11 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:11 | [32m✅ INFO[0m | subscriptions | [88/114] Checking: Disney Dreamlight Valley (2022)
+2026-01-03 00:09:11 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:11 | [32m✅ INFO[0m | subscriptions | [89/114] Checking: Suicide Squad: Kill the Justice League (2024)
+2026-01-03 00:09:12 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:12 | [32m✅ INFO[0m | subscriptions | [90/114] Checking: Half-Life 2 (2004)
+2026-01-03 00:09:12 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:12 | [32m✅ INFO[0m | subscriptions | [91/114] Checking: Tomb Raider (2013)
+2026-01-03 00:09:13 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:13 | [32m✅ INFO[0m | subscriptions | [92/114] Checking: Arma Reforger (2023)
+2026-01-03 00:09:13 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:13 | [32m✅ INFO[0m | subscriptions | [93/114] Checking: Enshrouded (2024)
+2026-01-03 00:09:13 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:13 | [32m✅ INFO[0m | subscriptions | [94/114] Checking: Sins of a Solar Empire II (2022)
+2026-01-03 00:09:13 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:13 | [32m✅ INFO[0m | subscriptions | [95/114] Checking: R.E.P.O. (2025)
+2026-01-03 00:09:14 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:14 | [32m✅ INFO[0m | subscriptions | [96/114] Checking: Catizens (2022)
+2026-01-03 00:09:14 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:14 | [32m✅ INFO[0m | subscriptions | [97/114] Checking: Minecraft: Java & Bedrock Edition (2022)
+2026-01-03 00:09:14 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:14 | [32m✅ INFO[0m | subscriptions | [98/114] Checking: Dying Light 2 Stay Human Reloaded Edition (2022)
+2026-01-03 00:09:14 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:14 | [32m✅ INFO[0m | subscriptions | [99/114] Checking: Project Zomboid (2013)
+2026-01-03 00:09:15 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:15 | [32m✅ INFO[0m | subscriptions | [100/114] Checking: Cartel Tycoon
+2026-01-03 00:09:15 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:15 | [32m✅ INFO[0m | subscriptions | [101/114] Checking: The Elder Scrolls Online (2014)
+2026-01-03 00:09:15 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:15 | [32m✅ INFO[0m | subscriptions | [102/114] Checking: King Of The Castle (2023)
+2026-01-03 00:09:15 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:15 | [32m✅ INFO[0m | subscriptions | [103/114] Checking: Assassin's Creed Liberation HD (2014)
+2026-01-03 00:09:15 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:15 | [32m✅ INFO[0m | subscriptions | [104/114] Checking: These Doomed Isles (2023)
+2026-01-03 00:09:16 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:16 | [32m✅ INFO[0m | subscriptions | [105/114] Checking: Marvel’s Spider-Man: Miles Morales (2022)
+2026-01-03 00:09:16 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:16 | [32m✅ INFO[0m | subscriptions | [106/114] Checking: Hogwarts Legacy (2023)
+2026-01-03 00:09:16 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:16 | [32m✅ INFO[0m | subscriptions | [107/114] Checking: Assassin's Creed Valhalla (2020)
+2026-01-03 00:09:16 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:16 | [32m✅ INFO[0m | subscriptions | [108/114] Checking: Assassin's Creed Syndicate (2015)
+2026-01-03 00:09:17 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:17 | [32m✅ INFO[0m | subscriptions | [109/114] Checking: Assassin's Creed Origins (2017)
+2026-01-03 00:09:17 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:17 | [32m✅ INFO[0m | subscriptions | [110/114] Checking: Assassin's Creed™ Director's Cut Edition (2008)
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions | [111/114] Checking: Assassin's Creed® III Remastered (2019)
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions | [112/114] Checking: Assassin's Creed Odyssey (2018)
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions | [113/114] Checking: The Outer Worlds (2019)
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions | [114/114] Checking: Resident Evil 2 (2019)
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions | 
+==================================================
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions | 📊 SUMMARY
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions | ==================================================
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions | 📝 Total threads: 114
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions | 👥 With subscribers: 18
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions | ✅ Notified: 0
+2026-01-03 00:09:18 | [32m✅ INFO[0m | subscriptions | ==================================================
+2026-01-03 12:04:59 | [32m✅ INFO[0m | subscriptions | Logged in as ITAD Promotions#2121
+2026-01-03 12:04:59 | [32m✅ INFO[0m | subscriptions | Fetching archived threads...
+2026-01-03 12:05:00 | [32m✅ INFO[0m | subscriptions | Checking 114 total threads (active + archived)
+
+2026-01-03 12:05:00 | [32m✅ INFO[0m | subscriptions | [1/114] Checking: Assassin's Creed 2 (2009)
+2026-01-03 12:05:00 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:00 | [32m✅ INFO[0m | subscriptions | [2/114] Checking: Resident Evil Village (2021)
+2026-01-03 12:05:00 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:00 | [32m✅ INFO[0m | subscriptions | [3/114] Checking: Potion Tycoon (2023)
+2026-01-03 12:05:00 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:00 | [32m✅ INFO[0m | subscriptions | [4/114] Checking: I Am Future (2023)
+2026-01-03 12:05:01 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:01 | [32m✅ INFO[0m | subscriptions | [5/114] Checking: UBOAT (2019)
+2026-01-03 12:05:01 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:01 | [32m✅ INFO[0m | subscriptions | [6/114] Checking: Beyond Two Souls (2013)
+2026-01-03 12:05:01 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:01 | [32m✅ INFO[0m | subscriptions | [7/114] Checking: Inn Tycoon (2024)
+2026-01-03 12:05:01 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:01 | [32m✅ INFO[0m | subscriptions | [8/114] Checking: Diplomacy is Not an Option
+2026-01-03 12:05:02 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:02 | [32m✅ INFO[0m | subscriptions | [9/114] Checking: Assassin's Creed Rogue (2014)
+2026-01-03 12:05:02 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:02 | [32m✅ INFO[0m | subscriptions | [10/114] Checking: DOOM Eternal (2020)
+2026-01-03 12:05:02 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:02 | [32m✅ INFO[0m | subscriptions | [11/114] Checking: Construction Simulator (2022)
+2026-01-03 12:05:02 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:02 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'construction-simulator':
+2026-01-03 12:05:02 | [32m✅ INFO[0m | subscriptions |       1. 'Construction Simulator 2015' (slug: construction-simulator-2015)
+2026-01-03 12:05:02 | [32m✅ INFO[0m | subscriptions |       2. 'Construction Simulator' (slug: construction-simulator)
+2026-01-03 12:05:02 | [32m✅ INFO[0m | subscriptions |       3. 'Construction Simulator 2015: Vertical Skyline' (slug: construction-simulator-2015-vertical-skyline)
+2026-01-03 12:05:02 | [32m✅ INFO[0m | subscriptions |       4. 'Euro Truck Simulator 2 - Volvo Construction Equipment' (slug: euro-truck-simulator-2-volvo-construction-equipment)
+2026-01-03 12:05:02 | [32m✅ INFO[0m | subscriptions |       5. 'Construction Simulator 2015: St. John's Hospital Fuchsberg' (slug: construction-simulator-2015-st-johns-hospital-fuchsberg)
+2026-01-03 12:05:02 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Construction Simulator (exact match, score: 100)
+2026-01-03 12:05:02 | DEBUG    | subscriptions |      Slug comparison: 'construction-simulator' vs 'construction-simulator'
+2026-01-03 12:05:03 | [32m✅ INFO[0m | subscriptions |   💰 €12.78 (-57%) 
+2026-01-03 12:05:03 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 12:05:03 | [32m✅ INFO[0m | subscriptions | [12/114] Checking: Cyberpunk 2077 (2019)
+2026-01-03 12:05:03 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:03 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'cyberpunk-2077':
+2026-01-03 12:05:03 | [32m✅ INFO[0m | subscriptions |       1. 'Cyberpunk 2077' (slug: cyberpunk-2077)
+2026-01-03 12:05:03 | [32m✅ INFO[0m | subscriptions |       2. 'Cyberpunk 2077: Phantom Liberty' (slug: cyberpunk-2077-phantom-liberty)
+2026-01-03 12:05:03 | [32m✅ INFO[0m | subscriptions |       3. 'Cyberpunk 2077 Bonus Content' (slug: cyberpunk-2077-bonus-content)
+2026-01-03 12:05:03 | [32m✅ INFO[0m | subscriptions |       4. 'Cyberpunk 2077: Ultimate Edition' (slug: cyberpunk-2077-ultimate-edition)
+2026-01-03 12:05:03 | [32m✅ INFO[0m | subscriptions |       5. 'Cyberpunk 2077 REDmod' (slug: cyberpunk-2077-redmod)
+2026-01-03 12:05:03 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Cyberpunk 2077 (exact match, score: 100)
+2026-01-03 12:05:03 | DEBUG    | subscriptions |      Slug comparison: 'cyberpunk-2077' vs 'cyberpunk-2077'
+2026-01-03 12:05:03 | [32m✅ INFO[0m | subscriptions |   💰 €20.99 (-65%) 
+2026-01-03 12:05:03 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 12:05:03 | [32m✅ INFO[0m | subscriptions | [13/114] Checking: The Witcher 3: Wild Hunt (2015)
+2026-01-03 12:05:04 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:04 | [32m✅ INFO[0m | subscriptions | [14/114] Checking: Half-Life: Alyx (2020)
+2026-01-03 12:05:04 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:04 | [32m✅ INFO[0m | subscriptions | [15/114] Checking: Nier: Automata™ Game Of The Yorha Edition (2017)
+2026-01-03 12:05:04 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:04 | [32m✅ INFO[0m | subscriptions | [16/114] Checking: Assetto Corsa Rally (2025)
+2026-01-03 12:05:04 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:04 | [32m✅ INFO[0m | subscriptions | [17/114] Checking: Fallout 4 (2015)
+2026-01-03 12:05:05 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:05 | [32m✅ INFO[0m | subscriptions | [18/114] Checking: Sekiro™: Shadows Die Twice - GOTY Edition (2019)
+2026-01-03 12:05:05 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:05 | [32m✅ INFO[0m | subscriptions | [19/114] Checking: Back 4 Blood (2021)
+2026-01-03 12:05:05 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:05 | [32m✅ INFO[0m | subscriptions | [20/114] Checking: No Man's Sky (2016)
+2026-01-03 12:05:05 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 3 results for slug 'no-mans-sky':
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |       1. 'No Man's Sky' (slug: no-mans-sky)
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |       2. 'No Man's Sky Exclusive Bundle' (slug: no-mans-sky-exclusive-bundle)
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |       3. 'Hello Games (No Man's Sky) Exclusive Bundle' (slug: hello-games-no-mans-sky-exclusive-bundle)
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: No Man's Sky (exact match, score: 100)
+2026-01-03 12:05:06 | DEBUG    | subscriptions |      Slug comparison: 'no-mans-sky' vs 'no-mans-sky'
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |   💰 €17.21 (-71%) 
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions | [21/114] Checking: The Last of Us™ Part I (2023)
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions | [22/114] Checking: Planet Zoo (2019)
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'planet-zoo':
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |       1. 'Planet Zoo' (slug: planet-zoo)
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |       2. 'Planet Zoo: Arctic Pack' (slug: planet-zoo-arctic-pack)
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |       3. 'Planet Zoo: Deluxe Upgrade Pack' (slug: planet-zoo-deluxe-upgrade-pack)
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |       4. 'Planet Zoo: Aquatic Pack' (slug: planet-zoo-aquatic-pack)
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |       5. 'Planet Zoo: Australia Pack' (slug: planet-zoo-australia-pack)
+2026-01-03 12:05:06 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Planet Zoo (exact match, score: 100)
+2026-01-03 12:05:06 | DEBUG    | subscriptions |      Slug comparison: 'planet-zoo' vs 'planet-zoo'
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions |   💰 €4.49 (-90%) 🔥HL
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions | [23/114] Checking: Assassin's Creed Revelations (2011)
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions | [24/114] Checking: Sea of Thieves (2020)
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'sea-of-thieves':
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions |       1. 'Sea of Thieves' (slug: sea-of-thieves)
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions |       2. 'Sea of Thieves: Athena's Fortune Audiobook' (slug: sea-of-thieves-athenas-fortune-audiobook)
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions |       3. 'Sea of Thieves Original Soundtrack - 2024 Edition' (slug: sea-of-thieves-original-soundtrack-2024-edition)
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions |       4. 'The Rough Guide to Sea of Thieves eBook' (slug: the-rough-guide-to-sea-of-thieves-ebook)
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions |       5. 'Sea of Thieves Audiobook' (slug: sea-of-thieves-audiobook)
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Sea of Thieves (exact match, score: 100)
+2026-01-03 12:05:07 | DEBUG    | subscriptions |      Slug comparison: 'sea-of-thieves' vs 'sea-of-thieves'
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions |   💰 €13.99 (-65%) 🔥HL
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 12:05:07 | [32m✅ INFO[0m | subscriptions | [25/114] Checking: Jurassic World Evolution 3 (2025)
+2026-01-03 12:05:08 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:08 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'jurassic-world-evolution-3':
+2026-01-03 12:05:08 | [32m✅ INFO[0m | subscriptions |       1. 'Jurassic World Evolution 3' (slug: jurassic-world-evolution-3)
+2026-01-03 12:05:08 | [32m✅ INFO[0m | subscriptions |       2. 'Jurassic World Evolution 3: Wetlands' (slug: jurassic-world-evolution-3-wetlands)
+2026-01-03 12:05:08 | [32m✅ INFO[0m | subscriptions |       3. 'Jurassic World Evolution 3: Deluxe Edition' (slug: jurassic-world-evolution-3-deluxe-edition)
+2026-01-03 12:05:08 | [32m✅ INFO[0m | subscriptions |       4. 'Jurassic World Evolution 3: Premium Edition' (slug: jurassic-world-evolution-3-premium-edition)
+2026-01-03 12:05:08 | [32m✅ INFO[0m | subscriptions |       5. 'Jurassic World Evolution 3: Deluxe Upgrade Pack' (slug: jurassic-world-evolution-3-deluxe-upgrade-pack)
+2026-01-03 12:05:08 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Jurassic World Evolution 3 (exact match, score: 100)
+2026-01-03 12:05:08 | DEBUG    | subscriptions |      Slug comparison: 'jurassic-world-evolution-3' vs 'jurassic-world-evolution-3'
+2026-01-03 12:05:08 | [32m✅ INFO[0m | subscriptions |   💰 €42.34 (-29%) 🔥HL
+2026-01-03 12:05:08 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 12:05:08 | [32m✅ INFO[0m | subscriptions | [26/114] Checking: Contraband Police (2023)
+2026-01-03 12:05:08 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:09 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'contraband-police':
+2026-01-03 12:05:09 | [32m✅ INFO[0m | subscriptions |       1. 'Contraband Police' (slug: contraband-police)
+2026-01-03 12:05:09 | [32m✅ INFO[0m | subscriptions |       2. 'Contraband Police: Prologue' (slug: contraband-police-prologue)
+2026-01-03 12:05:09 | [32m✅ INFO[0m | subscriptions |       3. 'Contraband Police - Crimson Fall' (slug: contraband-police-crimson-fall)
+2026-01-03 12:05:09 | [32m✅ INFO[0m | subscriptions |       4. 'Contraband Police and Cash Cleaner Simulator Bundle' (slug: contraband-police-and-cash-cleaner-simulator-bundle)
+2026-01-03 12:05:09 | [32m✅ INFO[0m | subscriptions |       5. 'Used Cars Simulator and Contraband Police' (slug: used-cars-simulator-and-contraband-police)
+2026-01-03 12:05:09 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Contraband Police (exact match, score: 100)
+2026-01-03 12:05:09 | DEBUG    | subscriptions |      Slug comparison: 'contraband-police' vs 'contraband-police'
+2026-01-03 12:05:09 | [32m✅ INFO[0m | subscriptions |   💰 €13.49 (-55%) 🔥HL
+2026-01-03 12:05:09 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 12:05:09 | [32m✅ INFO[0m | subscriptions | [27/114] Checking: Portal 2 (2011)
+2026-01-03 12:05:09 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:09 | [32m✅ INFO[0m | subscriptions | [28/114] Checking: Test Drive Unlimited Solar Crown
+2026-01-03 12:05:09 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:09 | [32m✅ INFO[0m | subscriptions | [29/114] Checking: Shadows of Doubt (2023)
+2026-01-03 12:05:10 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:10 | [32m✅ INFO[0m | subscriptions | [30/114] Checking: Assetto Corsa (2014)
+2026-01-03 12:05:10 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:10 | [32m✅ INFO[0m | subscriptions | [31/114] Checking: Portal (2007)
+2026-01-03 12:05:10 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:10 | [32m✅ INFO[0m | subscriptions | [32/114] Checking: Red Dead Redemption (2024)
+2026-01-03 12:05:10 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:10 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'red-dead-redemption':
+2026-01-03 12:05:10 | [32m✅ INFO[0m | subscriptions |       1. 'Red Dead Redemption 2' (slug: red-dead-redemption-2)
+2026-01-03 12:05:10 | [32m✅ INFO[0m | subscriptions |       2. 'Red Dead Redemption' (slug: red-dead-redemption)
+2026-01-03 12:05:10 | [32m✅ INFO[0m | subscriptions |       3. 'Red Dead Redemption 2: Ultimate Edition' (slug: red-dead-redemption-2-ultimate-edition)
+2026-01-03 12:05:10 | [32m✅ INFO[0m | subscriptions |       4. 'Red Dead Redemption & Red Dead Redemption 2 Bundle' (slug: red-dead-redemption-and-red-dead-redemption-2-bundle)
+2026-01-03 12:05:10 | [32m✅ INFO[0m | subscriptions |       5. 'Boss Fight Books - Red Dead Redemption' (slug: boss-fight-books-red-dead-redemption)
+2026-01-03 12:05:10 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Red Dead Redemption (exact match, score: 100)
+2026-01-03 12:05:10 | DEBUG    | subscriptions |      Slug comparison: 'red-dead-redemption' vs 'red-dead-redemption'
+2026-01-03 12:05:11 | [32m✅ INFO[0m | subscriptions |   💰 €21.50 (-57%) 🔥HL
+2026-01-03 12:05:11 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 12:05:11 | [32m✅ INFO[0m | subscriptions | [33/114] Checking: Watch_Dogs (2014)
+2026-01-03 12:05:11 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:11 | [32m✅ INFO[0m | subscriptions | [34/114] Checking: Dead by Daylight (2016)
+2026-01-03 12:05:11 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:11 | [32m✅ INFO[0m | subscriptions | [35/114] Checking: Star Wars Outlaws
+2026-01-03 12:05:11 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:11 | [32m✅ INFO[0m | subscriptions | [36/114] Checking: Red Dead Redemption 2 (2018)
+2026-01-03 12:05:12 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:12 | [32m✅ INFO[0m | subscriptions | [37/114] Checking: The Elder Scrolls V: Skyrim Special Edition (2016)
+2026-01-03 12:05:12 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:12 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 1 results for slug 'the-elder-scrolls-v-skyrim-special-edition':
+2026-01-03 12:05:12 | [32m✅ INFO[0m | subscriptions |       1. 'The Elder Scrolls V: Skyrim Special Edition' (slug: the-elder-scrolls-v-skyrim-special-edition)
+2026-01-03 12:05:12 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: The Elder Scrolls V: Skyrim Special Edition (exact match, score: 100)
+2026-01-03 12:05:12 | DEBUG    | subscriptions |      Slug comparison: 'the-elder-scrolls-v-skyrim-special-edition' vs 'the-elder-scrolls-v-skyrim-special-edition'
+2026-01-03 12:05:12 | [32m✅ INFO[0m | subscriptions |   💰 €7.89 (-77%) 
+2026-01-03 12:05:12 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 12:05:12 | [32m✅ INFO[0m | subscriptions | [38/114] Checking: Assassin's Creed Shadows (2024)
+2026-01-03 12:05:13 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:13 | [32m✅ INFO[0m | subscriptions | [39/114] Checking: Necroking (2024)
+2026-01-03 12:05:13 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:13 | [32m✅ INFO[0m | subscriptions | [40/114] Checking: Detroit: Become Human (2018)
+2026-01-03 12:05:13 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:13 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 1 results for slug 'detroit-become-human':
+2026-01-03 12:05:13 | [32m✅ INFO[0m | subscriptions |       1. 'Detroit: Become Human' (slug: detroit-become-human)
+2026-01-03 12:05:13 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Detroit: Become Human (exact match, score: 100)
+2026-01-03 12:05:13 | DEBUG    | subscriptions |      Slug comparison: 'detroit-become-human' vs 'detroit-become-human'
+2026-01-03 12:05:13 | [32m✅ INFO[0m | subscriptions |   💰 €3.99 (-90%) 
+2026-01-03 12:05:13 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 12:05:13 | [32m✅ INFO[0m | subscriptions | [41/114] Checking: PEAK (2025)
+2026-01-03 12:05:13 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'peak':
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions |       1. 'Peaky Blinders: Mastermind' (slug: peaky-blinders-mastermind)
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions |       2. 'PEAK' (slug: peak)
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions |       3. 'Borderlands 2: Ultimate Vault Hunter Upgrade Pack 2: Digistruct Peak Challenge' (slug: borderlands-2-ultimate-vault-hunter-upgrade-pack-2-digistruct-peak-challenge)
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions |       4. 'Off-Peak' (slug: off-peak)
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions |       5. 'Bonfire Peaks' (slug: bonfire-peaks)
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: PEAK (exact match, score: 100)
+2026-01-03 12:05:14 | DEBUG    | subscriptions |      Slug comparison: 'peak' vs 'peak'
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions |   💰 €3.74 (-50%) 
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions | [42/114] Checking: Escape from Tarkov
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions | [43/114] Checking: Squirrel with a Gun (2024)
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions | [44/114] Checking: Hollow Knight (2017)
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:14 | [32m✅ INFO[0m | subscriptions | [45/114] Checking: Grand Theft Auto V (2017)
+2026-01-03 12:05:15 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:15 | [32m✅ INFO[0m | subscriptions | [46/114] Checking: Murky Divers (2024)
+2026-01-03 12:05:15 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:15 | [32m✅ INFO[0m | subscriptions | [47/114] Checking: Kingdom Come: Deliverance II (2024)
+2026-01-03 12:05:15 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:15 | [32m✅ INFO[0m | subscriptions | [48/114] Checking: Metro: Last Light Redux (2014)
+2026-01-03 12:05:15 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:15 | [32m✅ INFO[0m | subscriptions | [49/114] Checking: God of War: Ragnarök (2024)
+2026-01-03 12:05:16 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:16 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 4 results for slug 'god-of-war-ragnarok':
+2026-01-03 12:05:16 | [32m✅ INFO[0m | subscriptions |       1. 'God of War Ragnarök' (slug: god-of-war-ragnarok)
+2026-01-03 12:05:16 | [32m✅ INFO[0m | subscriptions |       2. 'God of War Ragnarök Digital Deluxe Edition' (slug: god-of-war-ragnarok-digital-deluxe-edition)
+2026-01-03 12:05:16 | [32m✅ INFO[0m | subscriptions |       3. 'God of War Ragnarök - Digital Deluxe Edition Upgrade' (slug: god-of-war-ragnarok-digital-deluxe-edition-upgrade)
+2026-01-03 12:05:16 | [32m✅ INFO[0m | subscriptions |       4. 'God of War Ragnarök - Deluxe Edition' (slug: god-of-war-ragnarok-deluxe-edition)
+2026-01-03 12:05:16 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: God of War Ragnarök (exact match, score: 100)
+2026-01-03 12:05:16 | DEBUG    | subscriptions |      Slug comparison: 'god-of-war-ragnarok' vs 'god-of-war-ragnarok'
+2026-01-03 12:05:16 | [32m✅ INFO[0m | subscriptions |   💰 €35.85 (-40%) 🔥HL
+2026-01-03 12:05:16 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 12:05:16 | [32m✅ INFO[0m | subscriptions | [50/114] Checking: Baldur's Gate 3 (2023)
+2026-01-03 12:05:16 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:16 | [32m✅ INFO[0m | subscriptions | [51/114] Checking: ARK: Survival Ascended (2023)
+2026-01-03 12:05:17 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:17 | [32m✅ INFO[0m | subscriptions | [52/114] Checking: Hearts of Iron IV (2016)
+2026-01-03 12:05:17 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:17 | [32m✅ INFO[0m | subscriptions | [53/114] ⏭️ Skipping: Information (ignored)
+2026-01-03 12:05:17 | [32m✅ INFO[0m | subscriptions | [54/114] Checking: Marvel’s Spider-Man Remastered (2022)
+2026-01-03 12:05:17 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:17 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 2 results for slug 'marvels-spider-man-remastered':
+2026-01-03 12:05:17 | [32m✅ INFO[0m | subscriptions |       1. 'Marvel's Spider-Man Remastered' (slug: marvels-spider-man-remastered)
+2026-01-03 12:05:17 | [32m✅ INFO[0m | subscriptions |       2. 'Marvel's Spider-Man Remastered - Commercial License' (slug: marvels-spider-man-remastered-commercial-license)
+2026-01-03 12:05:17 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Marvel's Spider-Man Remastered (exact match, score: 100)
+2026-01-03 12:05:17 | DEBUG    | subscriptions |      Slug comparison: 'marvels-spider-man-remastered' vs 'marvels-spider-man-remastered'
+2026-01-03 12:05:17 | [32m✅ INFO[0m | subscriptions |   💰 €19.04 (-68%) 🔥HL
+2026-01-03 12:05:17 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 12:05:17 | [32m✅ INFO[0m | subscriptions | [55/114] Checking: Beholder (2016)
+2026-01-03 12:05:19 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:19 | [32m✅ INFO[0m | subscriptions | [56/114] Checking: LEGO The Hobbit (2014)
+2026-01-03 12:05:19 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:19 | [32m✅ INFO[0m | subscriptions | [57/114] Checking: Resident Evil 7 Biohazard (2017)
+2026-01-03 12:05:20 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:20 | [32m✅ INFO[0m | subscriptions | [58/114] Checking: Assassin's Creed Brotherhood (2011)
+2026-01-03 12:05:20 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:20 | [32m✅ INFO[0m | subscriptions | [59/114] Checking: Borderlands 2 (2012)
+2026-01-03 12:05:20 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:20 | [32m✅ INFO[0m | subscriptions | [60/114] Checking: Stray (2022)
+2026-01-03 12:05:20 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'stray':
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |       1. 'Stray' (slug: stray)
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |       2. 'Stray Gods: The Roleplaying Musical' (slug: stray-gods-the-roleplaying-musical)
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |       3. 'Strayed Lights' (slug: strayed-lights)
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |       4. 'Stray Blade' (slug: stray-blade)
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |       5. 'Stray Cat Crossing' (slug: stray-cat-crossing)
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Stray (exact match, score: 100)
+2026-01-03 12:05:21 | DEBUG    | subscriptions |      Slug comparison: 'stray' vs 'stray'
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |   💰 €12.69 (-55%) 
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions | [61/114] Checking: Watch Dogs: Legion (2020)
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'watch-dogs-legion':
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |       1. 'Watch Dogs: Legion' (slug: watch-dogs-legion)
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |       2. 'Watch Dogs: Legion - Bloodline' (slug: watch-dogs-legion-bloodline)
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |       3. 'Watch Dogs: Legion - Season Pass' (slug: watch-dogs-legion-season-pass)
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |       4. 'Watch Dogs: Legion Ultimate Edition' (slug: watch-dogs-legion-ultimate-edition)
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |       5. 'Watch Dogs: Legion Gold Edition' (slug: watch-dogs-legion-gold-edition)
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Watch Dogs: Legion (exact match, score: 100)
+2026-01-03 12:05:21 | DEBUG    | subscriptions |      Slug comparison: 'watch-dogs-legion' vs 'watch-dogs-legion'
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |   💰 €4.90 (-90%) 
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions |   ⭐ Already notified with better/same deal
+2026-01-03 12:05:21 | [32m✅ INFO[0m | subscriptions | [62/114] Checking: HELLDIVERS™ 2 (2024)
+2026-01-03 12:05:22 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:22 | [32m✅ INFO[0m | subscriptions | [63/114] Checking: Frostpunk 2 (2024)
+2026-01-03 12:05:22 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:22 | [32m✅ INFO[0m | subscriptions | [64/114] Checking: Left 4 Dead 2 (2009)
+2026-01-03 12:05:22 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:22 | [32m✅ INFO[0m | subscriptions | [65/114] Checking: Terraria (2011)
+2026-01-03 12:05:22 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:22 | [32m✅ INFO[0m | subscriptions | [66/114] Checking: Elden Ring (2022)
+2026-01-03 12:05:23 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:23 | [32m✅ INFO[0m | subscriptions | [67/114] Checking: LEGO Harry Potter Collection (2024)
+2026-01-03 12:05:23 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:23 | [32m✅ INFO[0m | subscriptions | [68/114] Checking: Ready or Not (2021)
+2026-01-03 12:05:23 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:23 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'ready-or-not':
+2026-01-03 12:05:23 | [32m✅ INFO[0m | subscriptions |       1. 'Ready Or Not' (slug: ready-or-not)
+2026-01-03 12:05:23 | [32m✅ INFO[0m | subscriptions |       2. 'Ready or Not: Dark Waters' (slug: ready-or-not-dark-waters)
+2026-01-03 12:05:23 | [32m✅ INFO[0m | subscriptions |       3. 'Ready or Not: Home Invasion' (slug: ready-or-not-home-invasion)
+2026-01-03 12:05:23 | [32m✅ INFO[0m | subscriptions |       4. 'Ready or Not: LSPD Bundle' (slug: ready-or-not-lspd-bundle)
+2026-01-03 12:05:23 | [32m✅ INFO[0m | subscriptions |       5. 'Ready or Not: Home Invasion Bundle' (slug: ready-or-not-home-invasion-bundle)
+2026-01-03 12:05:23 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Ready Or Not (exact match, score: 100)
+2026-01-03 12:05:23 | DEBUG    | subscriptions |      Slug comparison: 'ready-or-not' vs 'ready-or-not'
+2026-01-03 12:05:23 | [32m✅ INFO[0m | subscriptions |   💰 €25.57 (-40%) 
+2026-01-03 12:05:23 | [32m✅ INFO[0m | subscriptions |   ⭐ Doesn't meet criteria
+2026-01-03 12:05:23 | [32m✅ INFO[0m | subscriptions | [69/114] Checking: Hell Let Loose (2019)
+2026-01-03 12:05:24 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:24 | [32m✅ INFO[0m | subscriptions | [70/114] Checking: Human: Fall Flat (2016)
+2026-01-03 12:05:25 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:25 | [32m✅ INFO[0m | subscriptions | [71/114] Checking: Manor Lords (2023)
+2026-01-03 12:05:25 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:25 | [32m✅ INFO[0m | subscriptions | [72/114] Checking: Marvel's Spider-Man 2 (2025)
+2026-01-03 12:05:26 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:26 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 3 results for slug 'marvels-spider-man-2':
+2026-01-03 12:05:26 | [32m✅ INFO[0m | subscriptions |       1. 'Marvel's Spider-Man 2' (slug: marvels-spider-man-2)
+2026-01-03 12:05:26 | [32m✅ INFO[0m | subscriptions |       2. 'Marvel's Spider-Man 2 - Digital Deluxe Upgrade' (slug: marvels-spider-man-2-digital-deluxe-upgrade)
+2026-01-03 12:05:26 | [32m✅ INFO[0m | subscriptions |       3. 'Marvel's Spider-Man 2 Digital Deluxe Edition' (slug: marvels-spider-man-2-digital-deluxe-edition)
+2026-01-03 12:05:26 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Marvel's Spider-Man 2 (exact match, score: 100)
+2026-01-03 12:05:26 | DEBUG    | subscriptions |      Slug comparison: 'marvels-spider-man-2' vs 'marvels-spider-man-2'
+2026-01-03 12:05:26 | [32m✅ INFO[0m | subscriptions |   💰 €43.05 (-25%) 
+2026-01-03 12:05:26 | [32m✅ INFO[0m | subscriptions |   ⭐ Doesn't meet criteria
+2026-01-03 12:05:26 | [32m✅ INFO[0m | subscriptions | [73/114] Checking: Stardew Valley (2016)
+2026-01-03 12:05:26 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:26 | [32m✅ INFO[0m | subscriptions | [74/114] Checking: RimWorld (2018)
+2026-01-03 12:05:26 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:26 | [32m✅ INFO[0m | subscriptions | [75/114] Checking: Sid Meier's Civilization® VII (2025)
+2026-01-03 12:05:27 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:27 | [32m✅ INFO[0m | subscriptions | [76/114] Checking: Party Animals (2023)
+2026-01-03 12:05:27 | [32m✅ INFO[0m | subscriptions |   👥 Has subscribers
+2026-01-03 12:05:27 | [32m✅ INFO[0m | subscriptions |   🔍 Search returned 5 results for slug 'party-animals':
+2026-01-03 12:05:27 | [32m✅ INFO[0m | subscriptions |       1. 'Party Animals' (slug: party-animals)
+2026-01-03 12:05:27 | [32m✅ INFO[0m | subscriptions |       2. 'Party Animals - Deluxe Pack' (slug: party-animals-deluxe-pack)
+2026-01-03 12:05:27 | [32m✅ INFO[0m | subscriptions |       3. 'Party Animals Deluxe Edition' (slug: party-animals-deluxe-edition)
+2026-01-03 12:05:27 | [32m✅ INFO[0m | subscriptions |       4. 'Party Animals Deluxe' (slug: party-animals-deluxe)
+2026-01-03 12:05:27 | [32m✅ INFO[0m | subscriptions |       5. 'Party Animals X Human Fall Flat' (slug: party-animals-x-human-fall-flat)
+2026-01-03 12:05:27 | [32m✅ INFO[0m | subscriptions |   🎯 Matched by slug: Party Animals (exact match, score: 100)
+2026-01-03 12:05:27 | DEBUG    | subscriptions |      Slug comparison: 'party-animals' vs 'party-animals'
+2026-01-03 12:05:27 | [32m✅ INFO[0m | subscriptions |   💰 €10.79 (-40%) 
+2026-01-03 12:05:27 | [32m✅ INFO[0m | subscriptions |   ⭐ Doesn't meet criteria
+2026-01-03 12:05:27 | [32m✅ INFO[0m | subscriptions | [77/114] Checking: Watch_Dogs 2 (2016)
+2026-01-03 12:05:27 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:27 | [32m✅ INFO[0m | subscriptions | [78/114] Checking: Foundation (2025)
+2026-01-03 12:05:28 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:28 | [32m✅ INFO[0m | subscriptions | [79/114] Checking: 7 Days to Die (2024)
+2026-01-03 12:05:28 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:28 | [32m✅ INFO[0m | subscriptions | [80/114] Checking: Smite (2015)
+2026-01-03 12:05:28 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:28 | [32m✅ INFO[0m | subscriptions | [81/114] Checking: Monster Hunter: World (2018)
+2026-01-03 12:05:29 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:29 | [32m✅ INFO[0m | subscriptions | [82/114] Checking: Resident Evil 4 (2023)
+2026-01-03 12:05:29 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:29 | [32m✅ INFO[0m | subscriptions | [83/114] Checking: Assassin's Creed Unity (2014)
+2026-01-03 12:05:29 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:29 | [32m✅ INFO[0m | subscriptions | [84/114] Checking: Assassin's Creed Mirage (2022)
+2026-01-03 12:05:29 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:29 | [32m✅ INFO[0m | subscriptions | [85/114] Checking: Tom Clancy's Rainbow Six Siege (2015)
+2026-01-03 12:05:30 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:30 | [32m✅ INFO[0m | subscriptions | [86/114] Checking: Assassin's Creed IV: Black Flag (2013)
+2026-01-03 12:05:30 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:30 | [32m✅ INFO[0m | subscriptions | [87/114] Checking: Payday 2 (2013)
+2026-01-03 12:05:30 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:30 | [32m✅ INFO[0m | subscriptions | [88/114] Checking: Disney Dreamlight Valley (2022)
+2026-01-03 12:05:30 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:30 | [32m✅ INFO[0m | subscriptions | [89/114] Checking: Suicide Squad: Kill the Justice League (2024)
+2026-01-03 12:05:31 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:31 | [32m✅ INFO[0m | subscriptions | [90/114] Checking: Half-Life 2 (2004)
+2026-01-03 12:05:31 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:31 | [32m✅ INFO[0m | subscriptions | [91/114] Checking: Tomb Raider (2013)
+2026-01-03 12:05:31 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:31 | [32m✅ INFO[0m | subscriptions | [92/114] Checking: Arma Reforger (2023)
+2026-01-03 12:05:31 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:31 | [32m✅ INFO[0m | subscriptions | [93/114] Checking: Enshrouded (2024)
+2026-01-03 12:05:32 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:32 | [32m✅ INFO[0m | subscriptions | [94/114] Checking: Sins of a Solar Empire II (2022)
+2026-01-03 12:05:32 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:32 | [32m✅ INFO[0m | subscriptions | [95/114] Checking: R.E.P.O. (2025)
+2026-01-03 12:05:32 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:32 | [32m✅ INFO[0m | subscriptions | [96/114] Checking: Catizens (2022)
+2026-01-03 12:05:32 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:32 | [32m✅ INFO[0m | subscriptions | [97/114] Checking: Minecraft: Java & Bedrock Edition (2022)
+2026-01-03 12:05:33 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:33 | [32m✅ INFO[0m | subscriptions | [98/114] Checking: Dying Light 2 Stay Human Reloaded Edition (2022)
+2026-01-03 12:05:33 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:33 | [32m✅ INFO[0m | subscriptions | [99/114] Checking: Project Zomboid (2013)
+2026-01-03 12:05:33 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:33 | [32m✅ INFO[0m | subscriptions | [100/114] Checking: Cartel Tycoon
+2026-01-03 12:05:34 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:34 | [32m✅ INFO[0m | subscriptions | [101/114] Checking: The Elder Scrolls Online (2014)
+2026-01-03 12:05:34 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:34 | [32m✅ INFO[0m | subscriptions | [102/114] Checking: King Of The Castle (2023)
+2026-01-03 12:05:34 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:34 | [32m✅ INFO[0m | subscriptions | [103/114] Checking: Assassin's Creed Liberation HD (2014)
+2026-01-03 12:05:35 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:35 | [32m✅ INFO[0m | subscriptions | [104/114] Checking: These Doomed Isles (2023)
+2026-01-03 12:05:35 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:35 | [32m✅ INFO[0m | subscriptions | [105/114] Checking: Marvel’s Spider-Man: Miles Morales (2022)
+2026-01-03 12:05:35 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:35 | [32m✅ INFO[0m | subscriptions | [106/114] Checking: Hogwarts Legacy (2023)
+2026-01-03 12:05:35 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:35 | [32m✅ INFO[0m | subscriptions | [107/114] Checking: Assassin's Creed Valhalla (2020)
+2026-01-03 12:05:36 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:36 | [32m✅ INFO[0m | subscriptions | [108/114] Checking: Assassin's Creed Syndicate (2015)
+2026-01-03 12:05:36 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:36 | [32m✅ INFO[0m | subscriptions | [109/114] Checking: Assassin's Creed Origins (2017)
+2026-01-03 12:05:36 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:36 | [32m✅ INFO[0m | subscriptions | [110/114] Checking: Assassin's Creed™ Director's Cut Edition (2008)
+2026-01-03 12:05:36 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:36 | [32m✅ INFO[0m | subscriptions | [111/114] Checking: Assassin's Creed® III Remastered (2019)
+2026-01-03 12:05:37 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:37 | [32m✅ INFO[0m | subscriptions | [112/114] Checking: Assassin's Creed Odyssey (2018)
+2026-01-03 12:05:37 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:37 | [32m✅ INFO[0m | subscriptions | [113/114] Checking: The Outer Worlds (2019)
+2026-01-03 12:05:37 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:37 | [32m✅ INFO[0m | subscriptions | [114/114] Checking: Resident Evil 2 (2019)
+2026-01-03 12:05:37 | [32m✅ INFO[0m | subscriptions |   ⭐ No subscribers
+2026-01-03 12:05:37 | [32m✅ INFO[0m | subscriptions | 
+==================================================
+2026-01-03 12:05:37 | [32m✅ INFO[0m | subscriptions | 📊 SUMMARY
+2026-01-03 12:05:37 | [32m✅ INFO[0m | subscriptions | ==================================================
+2026-01-03 12:05:37 | [32m✅ INFO[0m | subscriptions | 📝 Total threads: 114
+2026-01-03 12:05:37 | [32m✅ INFO[0m | subscriptions | 👥 With subscribers: 18
+2026-01-03 12:05:37 | [32m✅ INFO[0m | subscriptions | ✅ Notified: 0
+2026-01-03 12:05:37 | [32m✅ INFO[0m | subscriptions | ==================================================
