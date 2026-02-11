@@ -13,6 +13,7 @@ from logger import setup_logger
 from itad_discord import update_tags_with_client
 from subscriptions_manager import check_subscriptions_with_client
 from notifications import check_deals_with_client
+from cleanup_expired_deals import cleanup_all_threads
 
 log = setup_logger("bot_main")
 
@@ -27,12 +28,14 @@ class ITADBot(discord.Client):
         self.last_full_tag_update = None
         self.notification_runs = 0
         self.subscription_runs = 0
+        self.cleanup_runs = 0
     
     async def setup_hook(self):
         """Called when bot is setting up"""
         # Start background tasks
         self.smart_checker_task.start()
         self.full_tag_update_task.start()
+        self.cleanup_task.start()
     
     async def on_ready(self):
         log.info(f"✅ Bot logged in as {self.user}")
@@ -41,6 +44,7 @@ class ITADBot(discord.Client):
         log.info(f"   🏷️  Full tag updates: Every 6 hours (deep scan)")
         log.info(f"   👥 Subscription checks: Every 15 minutes (subscribers only)")
         log.info(f"   📢 Deal notifications: Every 15 minutes (good deals only)")
+        log.info(f"   🗑️  Expired deal cleanup: Every 2 hours")
         log.info(f"   ⚡ Optimized to reduce unnecessary API calls")
     
     @tasks.loop(minutes=15)
@@ -56,6 +60,7 @@ class ITADBot(discord.Client):
             log.info(f"🧠 Running smart check (Run #{self.notification_runs})...")
             
             # Run subscription checks (only threads with subscribers)
+            # This also cleans up expired deals when posting new ones
             log.info("👥 Checking subscriptions...")
             await check_subscriptions_with_client(self)
             
@@ -87,6 +92,24 @@ class ITADBot(discord.Client):
         except Exception as e:
             log.error(f"❌ Error in tag update: {e}", exc_info=True)
     
+    @tasks.loop(hours=2)
+    async def cleanup_task(self):
+        """
+        Cleanup expired deal notifications every 2 hours
+        This ensures threads stay clean without manual intervention
+        """
+        try:
+            self.cleanup_runs += 1
+            log.info(f"🗑️  Running cleanup task (Run #{self.cleanup_runs})...")
+            
+            await cleanup_all_threads(self)
+            
+            log.info("✅ Cleanup task completed")
+            log.info(f"⏰ Next cleanup in 2 hours")
+            
+        except Exception as e:
+            log.error(f"❌ Error in cleanup task: {e}", exc_info=True)
+    
     @smart_checker_task.before_loop
     async def before_smart_checker(self):
         await self.wait_until_ready()
@@ -99,6 +122,13 @@ class ITADBot(discord.Client):
         log.info("⏰ Full tag updater ready - first run in 5 minutes...")
         # Start after 5 minutes to let smart checker run first
         await asyncio.sleep(5 * 60)
+    
+    @cleanup_task.before_loop
+    async def before_cleanup(self):
+        await self.wait_until_ready()
+        log.info("⏰ Cleanup task ready - first run in 30 minutes...")
+        # Start after 30 minutes to let other tasks stabilize
+        await asyncio.sleep(30 * 60)
 
 if __name__ == "__main__":
     log.info("🚀 Starting ITAD Discord Bot (Smart Mode)...")

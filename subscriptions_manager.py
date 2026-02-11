@@ -3,7 +3,7 @@ import aiohttp
 import re
 import asyncio
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from config import (
     DISCORD_TOKEN, ITAD_KEY, FORUM_CHANNEL_ID, SUBSCRIPTION_EMOJI,
@@ -21,6 +21,7 @@ DATA_DIR = Path("data")
 DATA_DIR.mkdir(exist_ok=True)
 
 HISTORY_FILE = DATA_DIR / "subscription_notifications.json"
+MESSAGES_FILE = DATA_DIR / "deal_messages.json"  # Track message IDs
 IGNORED_THREAD_IDS = [1455562757557457100]
 
 def load_json(filepath):
@@ -64,6 +65,47 @@ def format_discord_timestamp(expiry_str: str) -> str:
     except:
         return None
 
+def is_deal_expired(expiry_str: str) -> bool:
+    """Check if a deal has expired"""
+    if not expiry_str:
+        return False
+    try:
+        expiry_dt = datetime.fromisoformat(expiry_str.replace('Z', '+00:00'))
+        return datetime.now(timezone.utc) > expiry_dt
+    except:
+        return False
+
+async def delete_expired_deals(thread, thread_messages):
+    """Delete expired deal notification messages from a thread"""
+    if not thread_messages:
+        return 0
+    
+    deleted_count = 0
+    messages_to_keep = []
+    
+    for msg_data in thread_messages:
+        message_id = msg_data.get("message_id")
+        expiry = msg_data.get("expiry")
+        
+        # Check if expired
+        if is_deal_expired(expiry):
+            try:
+                message = await thread.fetch_message(message_id)
+                await message.delete()
+                log.info(f"    🗑️ Deleted expired deal (posted {msg_data.get('posted_at', 'unknown')})")
+                deleted_count += 1
+                await asyncio.sleep(0.3)
+            except discord.NotFound:
+                log.debug(f"    ℹ️ Message {message_id} already deleted")
+                deleted_count += 1
+            except Exception as e:
+                log.warning(f"    ⚠️ Failed to delete message {message_id}: {e}")
+                messages_to_keep.append(msg_data)  # Keep if we can't delete
+        else:
+            messages_to_keep.append(msg_data)
+    
+    return deleted_count, messages_to_keep
+
 def should_notify_subscriber(price: float, discount: int, is_historical_low: bool, is_free: bool) -> tuple[bool, str]:
     """Check if subscribers should be notified"""
     # Free games always notify
@@ -94,7 +136,7 @@ def is_better_deal(thread_id, price, discount, expiry, history):
     if last_expiry:
         try:
             expiry_dt = datetime.fromisoformat(last_expiry.replace('Z', '+00:00'))
-            if datetime.now(expiry_dt.tzinfo) > expiry_dt:
+            if datetime.now(timezone.utc) > expiry_dt:
                 log.info(f"  📅 Old deal expired, posting new one")
                 return True
         except:
@@ -141,11 +183,13 @@ async def check_subscriptions_with_client(client):
     log.info(f"Checking {len(threads)} total threads (active + archived)\n")
     
     history = load_json(HISTORY_FILE)
+    deal_messages = load_json(MESSAGES_FILE)  # Track posted messages
     
     notified_threads = 0
     threads_with_subs = 0
     cache_hits = 0
     cache_misses = 0
+    total_deleted = 0
     
     for i, thread in enumerate(threads, 1):
         # Skip ignored threads
@@ -180,6 +224,15 @@ async def check_subscriptions_with_client(client):
             
             threads_with_subs += 1
             log.info(f"  👥 Has {subscriber_count} subscriber(s)")
+            
+            # Delete expired deals FIRST (before checking for new ones)
+            thread_key = str(thread.id)
+            if thread_key in deal_messages:
+                deleted, remaining = await delete_expired_deals(thread, deal_messages[thread_key])
+                if deleted > 0:
+                    total_deleted += deleted
+                    deal_messages[thread_key] = remaining
+                    log.info(f"  🗑️ Cleaned up {deleted} expired deal(s)")
             
             # Check cache first
             cached = get_cached_game(thread.id)
@@ -324,19 +377,34 @@ async def check_subscriptions_with_client(client):
                         embed.add_field(name="⏰ Ends", value=timestamp, inline=False)
                 
                 # Send with @everyone ping + embed to THREAD ONLY
-                await thread.send(content="@everyone", embed=embed)
+                message = await thread.send(content="@everyone", embed=embed)
                 log.info(f"  ✅ Posted to thread")
                 notified_threads += 1
                 
+                # Track the message for future cleanup
+                if thread_key not in deal_messages:
+                    deal_messages[thread_key] = []
+                
+                deal_messages[thread_key].append({
+                    "message_id": message.id,
+                    "expiry": expiry,
+                    "posted_at": datetime.now(timezone.utc).isoformat(),
+                    "price": price,
+                    "discount": discount
+                })
+                
                 # Update history
-                history[str(thread.id)] = {
+                history[thread_key] = {
                     "game_id": game_id,
                     "price": price,
                     "discount": discount,
                     "expiry": expiry,
                     "notified": datetime.now().isoformat()
                 }
+                
+                # Save immediately after posting
                 save_json(HISTORY_FILE, history)
+                save_json(MESSAGES_FILE, deal_messages)
                 
             except Exception as e:
                 log.error(f"  ❌ Failed to post: {e}", exc_info=True)
@@ -358,6 +426,7 @@ async def check_subscriptions_with_client(client):
     log.info(f"🔍 Total threads: {len(threads)}")
     log.info(f"👥 With subscribers: {threads_with_subs}")
     log.info(f"✅ Notified: {notified_threads}")
+    log.info(f"🗑️ Deleted expired: {total_deleted}")
     log.info(f"💾 Cache: {cache_hits} hits, {cache_misses} misses")
     log.info(f"{'='*50}")
 
