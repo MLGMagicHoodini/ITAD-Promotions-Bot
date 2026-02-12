@@ -156,11 +156,38 @@ def is_better_deal(thread_id, price, discount, expiry, history):
     last_price = history[thread_key].get("price", float('inf'))
     last_discount = history[thread_key].get("discount", 0)
     
-    # Better if: lower price OR higher discount
-    is_better = price < last_price or discount > last_discount
-    if not is_better:
-        log.info(f"  ⭐ Same deal as before: €{price:.2f} @ -{discount}%")
-    return is_better
+    # Calculate differences
+    price_diff = last_price - price  # Positive = cheaper now
+    discount_diff = discount - last_discount  # Positive = better discount now
+    
+    # Thresholds to avoid spam for currency fluctuations and tiny changes
+    MIN_PRICE_IMPROVEMENT = 1.00  # Must be at least €1 cheaper
+    MIN_DISCOUNT_IMPROVEMENT = 5   # OR at least 5% more discount
+    
+    # Special case: If discount is the same, price difference must be significant
+    # This handles currency conversion fluctuations (e.g., $3.99 = €3.99 vs €3.98)
+    if discount == last_discount:
+        # Same discount = likely same deal, just currency fluctuation
+        if abs(price_diff) < MIN_PRICE_IMPROVEMENT:
+            log.info(f"  ⏭️ Same deal (currency fluctuation): €{price:.2f} vs €{last_price:.2f} (both -{discount}%)")
+            return False
+    
+    # Better deal if:
+    # 1. At least €1 cheaper OR
+    # 2. At least 5% better discount OR
+    # 3. Both price AND discount improved (even if small amounts)
+    is_significantly_better = (
+        price_diff >= MIN_PRICE_IMPROVEMENT or 
+        discount_diff >= MIN_DISCOUNT_IMPROVEMENT or
+        (price_diff > 0 and discount_diff > 0)  # Both improved
+    )
+    
+    if not is_significantly_better:
+        log.info(f"  ⏭️ Not significantly better: €{price:.2f} vs €{last_price:.2f} (-{discount}% vs -{last_discount}%)")
+        return False
+    
+    log.info(f"  ✅ Better deal: €{price:.2f} (was €{last_price:.2f}), -{discount}% (was -{last_discount}%)")
+    return True
 
 async def check_subscriptions_with_client(client):
     """Check subscriptions using an existing client"""
