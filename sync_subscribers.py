@@ -7,26 +7,10 @@ log = setup_logger("sync_subscribers")
 
 IGNORED_THREAD_IDS = [1455562757557457100]
 
-intents = discord.Intents.default()
-intents.message_content = True
-intents.reactions = True
-intents.members = True
-
-client = discord.Client(intents=intents)
-
-@client.event
-async def on_ready():
-    log.info(f"Logged in as {client.user}")
-    log.info("Syncing reactions to thread followers...")
-    await sync_all_subscribers()
-    log.info("Sync complete!")
-    await client.close()
-
-async def sync_all_subscribers():
+async def sync_all_subscribers(client):
     """
     Sync 🦉 reactions to thread followers.
-    Run this every time the bot starts (12:00 and 23:00) to catch reactions
-    that were added/removed while the bot was offline.
+    This function can be called from main.py or run standalone.
     """
     try:
         forum = await client.fetch_channel(FORUM_CHANNEL_ID)
@@ -134,7 +118,22 @@ async def sync_all_subscribers():
     log.info(f"✅ Already following: {total_already_following}")
     log.info(f"{'='*60}")
 
+# Standalone mode for manual runs
 if __name__ == "__main__":
+    intents = discord.Intents.default()
+    intents.message_content = True
+    intents.reactions = True
+    intents.members = True
+    client = discord.Client(intents=intents)
+    
+    @client.event
+    async def on_ready():
+        log.info(f"Logged in as {client.user}")
+        log.info("Syncing reactions to thread followers...")
+        await sync_all_subscribers(client)
+        log.info("Sync complete!")
+        await client.close()
+    
     try:
         client.run(DISCORD_TOKEN)
     except Exception as e:
