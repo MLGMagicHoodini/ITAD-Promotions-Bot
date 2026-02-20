@@ -56,6 +56,18 @@ def format_discord_timestamp(expiry_str: str) -> str:
         return None
 
 
+async def _ensure_unarchived(thread) -> bool:
+    """Unarchive a thread if needed. Returns True if it was already unarchived (so we should re-archive after)."""
+    if thread.archived:
+        try:
+            await thread.edit(archived=False)
+            await asyncio.sleep(0.5)
+            return False  # Was archived → caller should re-archive after
+        except Exception as e:
+            log.warning(f"    ⚠️ Could not unarchive thread: {e}")
+    return True  # Was already unarchived → leave it as-is
+
+
 async def _delete_message_safe(thread, message_id: int) -> bool:
     """Try to delete a single message. Returns True if deleted/gone, False if we should keep tracking it."""
     try:
@@ -82,6 +94,13 @@ async def delete_stale_deal_messages(thread, thread_messages: list) -> tuple[int
     if not thread_messages:
         return 0, []
 
+    # Only unarchive if there's actually something to delete
+    has_stale = any(is_expired(m.get("expiry")) or not m.get("expiry") for m in thread_messages)
+    if not has_stale:
+        return 0, thread_messages
+
+    was_already_unarchived = await _ensure_unarchived(thread)
+
     deleted_count    = 0
     messages_to_keep = []
 
@@ -89,7 +108,6 @@ async def delete_stale_deal_messages(thread, thread_messages: list) -> tuple[int
         message_id = msg_data.get("message_id")
         expiry     = msg_data.get("expiry")
 
-        # Delete if: expired timestamp OR no expiry at all (deal ended silently)
         should_delete = is_expired(expiry) or not expiry
 
         if should_delete:
@@ -102,6 +120,14 @@ async def delete_stale_deal_messages(thread, thread_messages: list) -> tuple[int
         else:
             messages_to_keep.append(msg_data)
 
+    # Re-archive if it was archived before we touched it
+    if not was_already_unarchived:
+        try:
+            await thread.edit(archived=True)
+            log.debug(f"    📁 Re-archived thread after cleanup")
+        except Exception as e:
+            log.warning(f"    ⚠️ Could not re-archive thread: {e}")
+
     return deleted_count, messages_to_keep
 
 
@@ -110,9 +136,12 @@ async def delete_all_deal_messages(thread, thread_messages: list) -> tuple[int, 
     Delete ALL tracked deal messages for a thread.
     Called when a new/better deal is about to be posted, so the old
     message is replaced rather than stacking up.
+    Note: caller is about to post a new message so we do NOT re-archive here.
     """
     if not thread_messages:
         return 0, []
+
+    await _ensure_unarchived(thread)
 
     deleted_count    = 0
     messages_to_keep = []
