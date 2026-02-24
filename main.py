@@ -19,6 +19,21 @@ from platform_tagger import update_platform_tags
 
 log = setup_logger("bot_main")
 
+
+def check_data_persistence():
+    """Warn if the data directory has no history files — likely means the Fly volume isn't mounted."""
+    data_dir = Path("data")
+    history_files = list(data_dir.glob("*.json"))
+    if not history_files:
+        log.warning("⚠️  " + "="*55)
+        log.warning("⚠️  DATA DIRECTORY IS EMPTY — deal history will NOT persist!")
+        log.warning("⚠️  If running on Fly.io, ensure the volume is provisioned:")
+        log.warning("⚠️    fly volumes create bot_data --region lhr --size 1")
+        log.warning("⚠️  Without this, the bot will re-send the same deals on every restart.")
+        log.warning("⚠️  " + "="*55)
+    else:
+        log.info(f"✅ Data persistence OK — found {len(history_files)} history file(s) in data/")
+
 async def sync_all_subscribers(client):
     from sync_subscribers import sync_all_subscribers as sync_func
     await sync_func(client)
@@ -149,5 +164,6 @@ class ITADBot(discord.Client):
 
 if __name__ == "__main__":
     log.info("🚀 Starting ITAD Discord Bot (Smart Mode)...")
+    check_data_persistence()
     bot = ITADBot()
     bot.run(DISCORD_TOKEN)

@@ -104,8 +104,8 @@ def cooldown_active(last_iso: str, hours: float = COOLDOWN_HOURS) -> bool:
     if not last_iso:
         return False
     try:
-        last_dt = datetime.fromisoformat(last_iso)
-        elapsed = (datetime.now() - last_dt.replace(tzinfo=None)).total_seconds() / 3600
+        last_dt = datetime.fromisoformat(last_iso).replace(tzinfo=None)
+        elapsed = (datetime.now() - last_dt).total_seconds() / 3600
         return elapsed < hours
     except Exception:
         return False
@@ -121,6 +121,15 @@ def should_fire(thread_id: int, game_id: str, shop: str,
     """
     Decide whether to post a new deal notification.
 
+    A notification fires only when:
+      - It's the first time we've seen this thread, OR
+      - The deal ID (game+shop+price_bucket+discount_bucket) has changed AND
+        the previous deal is confirmed expired, OR
+      - The deal ID has changed AND the cooldown window has passed
+
+    Expiry timestamp changes alone do NOT trigger a re-fire — only the
+    price/discount changing (new deal ID) or the deal actually ending matters.
+
     Returns (fire: bool, reason: str)
     """
     key = str(thread_id)
@@ -134,21 +143,21 @@ def should_fire(thread_id: int, game_id: str, shop: str,
     prev_expiry   = prev.get("expiry", "")
     prev_notified = prev.get("notified") or prev.get("updated", "")
 
-    # 1. Same deal ID → never re-fire unless it expired
+    # 1. Same deal ID (same price+discount+shop) → never re-fire regardless of
+    #    expiry timestamp changes. Only re-fire if the deal actually expired.
     if prev_deal_id == deal_id:
-        if is_expired(prev_expiry):
+        if prev_expiry and is_expired(prev_expiry):
+            # The deal we recorded has expired → this is a re-run of the same
+            # deal after a gap, treat as fresh
             return True, f"same deal re-opened after expiry  [{deal_id}]"
-        if cooldown_active(prev_notified):
-            hours = COOLDOWN_HOURS
-            return False, f"same deal ID, cooldown active  [{deal_id}]"
-        # Same ID, no expiry, cooldown passed → still skip (it's the same deal)
-        return False, f"same deal ID (no change)  [{deal_id}]"
+        # Deal is still active (or has no expiry) → do not re-fire
+        return False, f"same deal ID, still active (no change)  [{deal_id}]"
 
-    # 2. Different deal ID → post if previous deal has expired OR cooldown passed
-    if prev_expiry and not is_expired(prev_expiry):
-        # Previous deal still live; only post if cooldown has passed
-        if cooldown_active(prev_notified):
-            return False, f"new deal ID but previous still active + cooldown  [{deal_id}]"
+    # 2. Different deal ID → price or discount changed, this is a genuinely new deal.
+    #    Only hold back if the previous deal is still live AND we're in the cooldown
+    #    window (prevents a burst of notifications if ITAD data fluctuates briefly).
+    if prev_expiry and not is_expired(prev_expiry) and cooldown_active(prev_notified):
+        return False, f"new deal ID but previous still active + cooldown  [{deal_id}]"
 
     return True, f"new deal ID  [{deal_id}]  (was {prev_deal_id})"
 
