@@ -1,72 +1,101 @@
-import json
-from pathlib import Path
-from datetime import datetime
+"""
+game_cache.py - In-memory cache for thread → ITAD game ID mappings.
 
-DATA_DIR = Path("data")
+Loads game_cache.json once at import time into a module-level dict.
+All reads are served from memory. Writes update memory first, then
+flush to disk only when something actually changed.
+
+Cache entries never expire — matches are permanent unless manually cleared.
+
+Storage (data/game_cache.json):
+  {
+    "<thread_id>": {
+      "game_id":    "itad-game-id",
+      "game_title": "Game Name",
+      "itad_slug":  "game-slug",
+      "cached_at":  "2026-02-28T12:00:00"
+    }
+  }
+"""
+
+import json
+from datetime import datetime
+from pathlib import Path
+
+DATA_DIR        = Path("data")
 DATA_DIR.mkdir(exist_ok=True)
 GAME_CACHE_FILE = DATA_DIR / "game_cache.json"
 
-def load_game_cache():
-    """Load game ID cache from file"""
+
+# ---------------------------------------------------------------------------
+# Module-level in-memory cache — loaded once at import
+# ---------------------------------------------------------------------------
+
+def _load() -> dict:
     if GAME_CACHE_FILE.exists():
         try:
-            with open(GAME_CACHE_FILE, 'r') as f:
+            with open(GAME_CACHE_FILE, "r") as f:
                 return json.load(f)
-        except:
+        except Exception:
             return {}
     return {}
 
-def save_game_cache(cache):
-    """Save game ID cache to file"""
+
+_cache: dict = _load()
+
+
+def _flush():
+    """Write the in-memory cache to disk."""
     try:
-        with open(GAME_CACHE_FILE, 'w') as f:
-            json.dump(cache, indent=2, fp=f)
+        with open(GAME_CACHE_FILE, "w") as f:
+            json.dump(_cache, f, indent=2)
     except Exception as e:
         print(f"Error saving game cache: {e}")
 
-def get_cached_game(thread_id: int):
-    """
-    Get cached game data for a thread.
-    
-    Returns:
-        dict with game_id and game_title, or None if not cached
-    """
-    cache = load_game_cache()
-    thread_key = str(thread_id)
-    return cache.get(thread_key)
 
-def cache_game(thread_id: int, game_id: str, game_title: str, itad_slug: str = None):
+# ---------------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------------
+
+def get_cached_game(thread_id: int) -> dict | None:
     """
-    Cache game data for a thread.
-    
+    Return cached game data for a thread, or None if not cached.
+
+    Returns dict with keys: game_id, game_title, itad_slug, cached_at
+    """
+    return _cache.get(str(thread_id))
+
+
+def cache_game(thread_id: int, game_id: str, game_title: str, itad_slug: str | None = None):
+    """
+    Store game data for a thread in memory and flush to disk.
+
     Args:
-        thread_id: Discord thread ID
-        game_id: ITAD game ID
+        thread_id:  Discord thread ID
+        game_id:    ITAD game ID
         game_title: Game title
-        itad_slug: Optional ITAD slug for reference
+        itad_slug:  ITAD slug from the game's URL (optional)
     """
-    cache = load_game_cache()
-    thread_key = str(thread_id)
-    
-    cache[thread_key] = {
-        "game_id": game_id,
+    _cache[str(thread_id)] = {
+        "game_id":    game_id,
         "game_title": game_title,
-        "itad_slug": itad_slug,
-        "cached_at": datetime.now().isoformat()
+        "itad_slug":  itad_slug,
+        "cached_at":  datetime.now().isoformat(),
     }
-    
-    save_game_cache(cache)
+    _flush()
+
 
 def clear_cache():
-    """Clear entire game cache"""
+    """Wipe the entire cache from memory and disk."""
+    _cache.clear()
     if GAME_CACHE_FILE.exists():
         GAME_CACHE_FILE.unlink()
 
-def get_cache_stats():
-    """Get statistics about the game cache"""
-    cache = load_game_cache()
+
+def get_cache_stats() -> dict:
+    """Return basic stats about the current cache."""
     return {
-        "total_games": len(cache),
-        "cache_file": str(GAME_CACHE_FILE),
-        "exists": GAME_CACHE_FILE.exists()
+        "total_games": len(_cache),
+        "cache_file":  str(GAME_CACHE_FILE),
+        "exists":      GAME_CACHE_FILE.exists(),
     }
