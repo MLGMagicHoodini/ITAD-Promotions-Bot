@@ -160,9 +160,10 @@ def calculate_tags(game_data: dict) -> list[int]:
         regular  = best.get("regular", {}).get("amount", 0)
         discount = best.get("cut", 0)
 
-        # Skip permanently free games
+        # Permanently free game (F2P) — tag as Free, no promo tags
         if price == 0 and regular == 0:
-            return []
+            tags.append(TAG_IDS["Free"])
+            return tags
 
         price_tag = get_price_tag_id(price)
         if price_tag:
@@ -176,9 +177,12 @@ def calculate_tags(game_data: dict) -> list[int]:
             tags.append(TAG_IDS["Historical Low"])
 
     else:
+        # No active deals — use base/regular price
         base_price = get_base_price(game_data)
         if base_price is None:
-            return []
+            # No deals and no regular price — likely a F2P title with no store listings
+            tags.append(TAG_IDS["Free"])
+            return tags
         price_tag = get_price_tag_id(base_price)
         if price_tag:
             tags.append(price_tag)
