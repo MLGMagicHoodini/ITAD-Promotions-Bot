@@ -21,9 +21,8 @@ Exports:
 """
 
 import re
-import aiohttp
 import asyncio
-from config import ITAD_KEY
+from itad_api import search_game
 from game_cache import get_cached_game, cache_game
 from logger import setup_logger
 
@@ -33,18 +32,6 @@ log = setup_logger("game_resolver")
 # ---------------------------------------------------------------------------
 # ITAD API
 # ---------------------------------------------------------------------------
-
-async def _search_itad(title: str) -> list | None:
-    """Search ITAD for a game by title. Returns list of results or None."""
-    url = "https://api.isthereanydeal.com/games/search/v1"
-    async with aiohttp.ClientSession() as session:
-        async with session.get(
-            url,
-            params={"key": ITAD_KEY, "title": title, "results": 5},
-            timeout=aiohttp.ClientTimeout(total=10)
-        ) as resp:
-            return await resp.json() if resp.status == 200 else None
-
 
 # ---------------------------------------------------------------------------
 # Slug extraction
@@ -198,7 +185,7 @@ async def resolve_thread(thread) -> dict | None:
 
     log.info(f"  🔍 Searching ITAD: '{search_title}'" + (f" (slug: {itad_slug})" if itad_slug else " (thread name fallback)"))
 
-    search_results = await _search_itad(search_title)
+    search_results = await search_game(search_title)
     if not search_results:
         log.warning(f"  ⚠️ No ITAD search results for '{search_title}' — skipping")
         return None

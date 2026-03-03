@@ -186,6 +186,7 @@ async def notify_subscribers(new_deals: dict):
             if existing:
                 log.info(f"  🗑️ Removing previous deal message before posting new one")
                 await remove_deal_for_thread(thread, reason="superseded")
+                deal_messages.pop(thread_key, None)  # Keep local dict in sync with file
 
             # Unarchive thread if needed
             if thread.archived:
@@ -201,6 +202,7 @@ async def notify_subscribers(new_deals: dict):
             # Track message for old_deal_remover
             deal_messages[thread_key] = {
                 "message_id": message.id,
+                "game_id":    deal["game_id"],
                 "game_title": game_title,
                 "shop":       shop,
                 "price":      price,

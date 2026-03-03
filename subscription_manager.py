@@ -134,8 +134,8 @@ async def on_reaction_add(payload: discord.RawReactionActionEvent, client: disco
     if payload.message_id != payload.channel_id:
         return
 
-    # Only act on threads inside the configured forum
-    if not isinstance(channel.parent, discord.ForumChannel) or channel.parent_id != FORUM_CHANNEL_ID:
+    # Use parent_id (always available) instead of channel.parent (may not be cached after restart)
+    if channel.parent_id != FORUM_CHANNEL_ID:
         return
 
     user = client.get_user(payload.user_id) or await client.fetch_user(payload.user_id)
@@ -162,7 +162,8 @@ async def on_reaction_remove(payload: discord.RawReactionActionEvent, client: di
     if payload.message_id != payload.channel_id:
         return
 
-    if not isinstance(channel.parent, discord.ForumChannel) or channel.parent_id != FORUM_CHANNEL_ID:
+    # Use parent_id (always available) instead of channel.parent (may not be cached after restart)
+    if channel.parent_id != FORUM_CHANNEL_ID:
         return
 
     user = client.get_user(payload.user_id) or await client.fetch_user(payload.user_id)
@@ -202,8 +203,8 @@ async def sync_on_startup(client: discord.Client):
 
     log.info(f"Syncing subscriptions for {len(threads)} thread(s)...\n")
 
-    subs        = load_subscriptions()
-    total_added = 0
+    subs          = load_subscriptions()
+    total_added   = 0
     total_removed = 0
 
     for i, thread in enumerate(threads, 1):
@@ -222,7 +223,7 @@ async def sync_on_startup(client: discord.Client):
                     break
 
             # Collect locally tracked subscribers
-            thread_key       = str(thread.id)
+            thread_key        = str(thread.id)
             local_subscribers = set(subs.get(thread_key, []))
 
             # Users who reacted but aren't tracked locally → add

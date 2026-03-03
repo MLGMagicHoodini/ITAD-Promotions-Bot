@@ -23,10 +23,9 @@ History is stored in data/deal_history.json — one file, shared by both notifie
 
 import asyncio
 import json
-import aiohttp
 from datetime import datetime, timezone
 from pathlib import Path
-from config import ITAD_KEY
+from itad_api import fetch_prices_batch
 from game_cache import get_cached_game
 from game_resolver import resolve_thread
 from logger import setup_logger
@@ -80,19 +79,6 @@ def is_expired(expiry_str: str | None) -> bool:
 # ---------------------------------------------------------------------------
 # ITAD price fetching
 # ---------------------------------------------------------------------------
-
-async def _fetch_itad_prices_batch(game_ids: list) -> list | None:
-    """Batch fetch current prices for a list of game IDs. Returns list or None."""
-    url = "https://api.isthereanydeal.com/games/prices/v3"
-    async with aiohttp.ClientSession() as session:
-        async with session.post(
-            url,
-            params={"key": ITAD_KEY, "country": "PT"},
-            json=game_ids,
-            timeout=aiohttp.ClientTimeout(total=15)
-        ) as resp:
-            return await resp.json() if resp.status == 200 else None
-
 
 # ---------------------------------------------------------------------------
 # Price bucketing — absorbs ±€0.01 currency rounding noise from ITAD
@@ -209,7 +195,11 @@ async def check_for_new_deals(forum) -> dict:
         else:
             cache_misses += 1
 
-        result = await resolve_thread(thread)
+        try:
+            result = await resolve_thread(thread)
+        except Exception as e:
+            log.error(f"  ❌ Exception resolving {thread.name}: {e}", exc_info=True)
+            result = None
         if result:
             thread_map[thread.id] = {
                 "thread":     thread,
@@ -236,7 +226,7 @@ async def check_for_new_deals(forum) -> dict:
         batch_num     = batch_start // BATCH_SIZE + 1
         total_batches = (len(game_ids) - 1) // BATCH_SIZE + 1 if game_ids else 1
         log.info(f"  Batch {batch_num}/{total_batches}: {len(batch)} games")
-        prices = await _fetch_itad_prices_batch(batch)
+        prices = await fetch_prices_batch(batch)
         if prices:
             all_prices.extend(prices)
         await asyncio.sleep(0.5)

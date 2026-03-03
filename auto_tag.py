@@ -20,9 +20,9 @@ On no active deal:
 
 import asyncio
 import re
-import aiohttp
 import discord
-from config import FORUM_CHANNEL_ID, ITAD_KEY, TAG_IDS
+from config import FORUM_CHANNEL_ID, TAG_IDS
+from itad_api import fetch_prices_batch
 from logger import setup_logger
 from game_cache import get_cached_game, cache_game
 from game_resolver import extract_itad_slug, resolve_thread
@@ -36,7 +36,7 @@ BATCH_SIZE = 20
 # Platform parsing
 # ---------------------------------------------------------------------------
 
-_SUPPORTED     = re.compile(r'[\u2714\u2705\u26a0]')  # ✔ ✅ ⚠
+_SUPPORTED     = re.compile(r'[\u2714\u2705]')  # ✔ ✅  (⚠ removed — means partial/caution, not supported)
 _NOT_SUPPORTED = re.compile(r'[\u274c]')               # ❌
 
 
@@ -85,19 +85,6 @@ def parse_platform_support(content: str) -> dict:
 # ---------------------------------------------------------------------------
 # ITAD price fetching
 # ---------------------------------------------------------------------------
-
-async def _fetch_itad_prices_batch(game_ids: list) -> list | None:
-    """Fetch current prices for a batch of game IDs. Returns list or None."""
-    url = "https://api.isthereanydeal.com/games/prices/v3"
-    async with aiohttp.ClientSession() as session:
-        async with session.post(
-            url,
-            params={"key": ITAD_KEY, "country": "PT"},
-            json=game_ids,
-            timeout=aiohttp.ClientTimeout(total=15)
-        ) as resp:
-            return await resp.json() if resp.status == 200 else None
-
 
 # ---------------------------------------------------------------------------
 # Tag calculation
@@ -335,7 +322,7 @@ async def update_all_tags(client, channel):
         batch_num     = batch_start // BATCH_SIZE + 1
         total_batches = (len(game_ids) - 1) // BATCH_SIZE + 1 if game_ids else 1
         log.info(f"  Batch {batch_num}/{total_batches}: {len(batch)} games")
-        prices = await _fetch_itad_prices_batch(batch)
+        prices = await fetch_prices_batch(batch)
         if prices:
             all_prices.extend(prices)
         await asyncio.sleep(0.5)

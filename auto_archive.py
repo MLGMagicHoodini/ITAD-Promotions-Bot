@@ -14,7 +14,7 @@ Called from main.py on a schedule (every 2 hours, after old_deal_remover runs).
 import asyncio
 import discord
 from pathlib import Path
-from config import FORUM_CHANNEL_ID
+from config import FORUM_CHANNEL_ID, DISCORD_TOKEN
 from deal_tracker import load_json
 from logger import setup_logger
 
