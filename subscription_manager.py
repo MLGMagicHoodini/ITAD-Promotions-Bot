@@ -32,6 +32,18 @@ DATA_DIR.mkdir(exist_ok=True)
 SUBSCRIPTIONS_FILE = DATA_DIR / "subscriptions.json"
 
 
+async def _get_thread_from_payload(payload: discord.RawReactionActionEvent,
+                                   client: discord.Client) -> discord.Thread | None:
+    channel = client.get_channel(payload.channel_id)
+    if channel is None:
+        try:
+            channel = await client.fetch_channel(payload.channel_id)
+        except Exception as e:
+            log.warning(f"Could not fetch reaction channel {payload.channel_id}: {e}")
+            return None
+    return channel if isinstance(channel, discord.Thread) else None
+
+
 # ---------------------------------------------------------------------------
 # Storage helpers
 # ---------------------------------------------------------------------------
@@ -126,8 +138,8 @@ async def on_reaction_add(payload: discord.RawReactionActionEvent, client: disco
     if str(payload.emoji) != SUBSCRIPTION_EMOJI:
         return
 
-    channel = client.get_channel(payload.channel_id)
-    if not isinstance(channel, discord.Thread):
+    channel = await _get_thread_from_payload(payload, client)
+    if not channel:
         return
 
     # Only care about reactions on the starter message (thread_id == message_id for starters)
@@ -155,8 +167,8 @@ async def on_reaction_remove(payload: discord.RawReactionActionEvent, client: di
     if str(payload.emoji) != SUBSCRIPTION_EMOJI:
         return
 
-    channel = client.get_channel(payload.channel_id)
-    if not isinstance(channel, discord.Thread):
+    channel = await _get_thread_from_payload(payload, client)
+    if not channel:
         return
 
     if payload.message_id != payload.channel_id:

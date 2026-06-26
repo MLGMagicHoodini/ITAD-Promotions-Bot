@@ -48,6 +48,14 @@ NOTIFICATION_ROLE_ID = 1442593737741172910
 SUBSCRIPTION_EMOJI = "🦉"
 
 # ---------------------------------------------------------------------------
+# Schedule intervals
+# ---------------------------------------------------------------------------
+
+DEAL_CHECK_INTERVAL_HOURS = float(os.getenv("DEAL_CHECK_INTERVAL_HOURS", "12"))
+CLEANUP_INTERVAL_HOURS    = float(os.getenv("CLEANUP_INTERVAL_HOURS", "2"))
+TAG_UPDATE_INTERVAL_HOURS = float(os.getenv("TAG_UPDATE_INTERVAL_HOURS", "12"))
+
+# ---------------------------------------------------------------------------
 # Forum Tag IDs
 # ---------------------------------------------------------------------------
 

@@ -23,6 +23,7 @@ import re
 import discord
 from config import FORUM_CHANNEL_ID, TAG_IDS
 from itad_api import fetch_prices_batch
+from deal_tracker import get_best_current_deal, is_deal_historical_low
 from logger import setup_logger
 from game_cache import get_cached_game, cache_game
 from game_resolver import extract_itad_slug, resolve_thread
@@ -38,6 +39,11 @@ BATCH_SIZE = 20
 
 _SUPPORTED     = re.compile(r'[\u2714\u2705]')  # ✔ ✅  (⚠ removed — means partial/caution, not supported)
 _NOT_SUPPORTED = re.compile(r'[\u274c]')               # ❌
+_LINUX_GOLD_PLUS = re.compile(
+    r'\b(proton(?:db)?|steam\s*deck|linux)\b.{0,40}\b(native|verified|platinum|gold)\b'
+    r'|\b(native|verified|platinum|gold)\b.{0,40}\b(proton(?:db)?|steam\s*deck|linux)\b',
+    re.IGNORECASE | re.DOTALL,
+)
 
 
 def _find_platform_status(content: str, platform: str) -> str | None:
@@ -67,7 +73,7 @@ def parse_platform_support(content: str) -> dict:
     Returns:
         {"windows": bool, "linux": bool}
     """
-    result = {"windows": False, "linux": False}
+    result = {"windows": True, "linux": False}
     if not content:
         return result
 
@@ -78,6 +84,8 @@ def parse_platform_support(content: str) -> dict:
         result["windows"] = (win_status == 'supported')
     if linux_status:
         result["linux"] = (linux_status == 'supported')
+    elif _LINUX_GOLD_PLUS.search(content):
+        result["linux"] = True
 
     return result
 
@@ -151,30 +159,32 @@ def calculate_tags(game_data: dict) -> list[int]:
       - No active deal      → price tag (base/regular price only), no promo tags
       - Cannot determine price → empty list (caller strips all managed tags)
     """
-    tags  = []
-    deals = game_data.get("deals", [])
+    tags = []
+    best = get_best_current_deal(game_data)
+    base_price = get_base_price(game_data)
 
-    if deals:
-        best     = min(deals, key=lambda x: x.get("price", {}).get("amount", float("inf")))
+    if best:
         price    = best.get("price",   {}).get("amount", 0)
         regular  = best.get("regular", {}).get("amount", 0)
-        discount = best.get("cut", 0)
+        discount = best.get("cut", 0) or 0
 
         # Permanently free game (F2P) — tag as Free, no promo tags
         if price == 0 and regular == 0:
             tags.append(TAG_IDS["Free"])
             return tags
 
-        price_tag = get_price_tag_id(price)
-        if price_tag:
-            tags.append(price_tag)
+        if base_price is None:
+            base_price = regular
 
         if discount >= 50:
             tags.append(TAG_IDS["Promotion"])
 
-        hl = game_data.get("historyLow", {}).get("all", {})
-        if hl and hl.get("amount") is not None and price <= hl["amount"]:
+        if is_deal_historical_low(game_data, price):
             tags.append(TAG_IDS["Historical Low"])
+
+        price_tag = get_price_tag_id(base_price)
+        if price_tag:
+            tags.append(price_tag)
 
     else:
         # No active deals — use base/regular price
@@ -219,7 +229,8 @@ async def apply_tags_to_thread(thread, channel, price_promo_tag_ids: list[int], 
         log.info(f"  ✓ Tags already correct, skipping")
         return False
 
-    tag_objects = [t for t in channel.available_tags if t.id in target_tag_ids]
+    unmanaged_tags = [t for t in (thread.applied_tags or []) if t.id not in _MANAGED_TAG_IDS]
+    tag_objects = unmanaged_tags + [t for t in channel.available_tags if t.id in target_tag_ids]
 
     if thread.archived:
         log.info(f"  📂 Unarchiving thread to apply tags...")
@@ -251,6 +262,24 @@ async def strip_all_tags(thread, channel):
 # ---------------------------------------------------------------------------
 # Main entry point
 # ---------------------------------------------------------------------------
+
+async def update_tags_for_deals(channel, new_deals: dict):
+    """Apply tags for threads included in a deal check using already-fetched ITAD data."""
+    for deal in new_deals.values():
+        thread = deal["thread"]
+        game_data = deal.get("game_data")
+        if not game_data:
+            continue
+
+        try:
+            starter_msg = await thread.fetch_message(thread.id)
+            platform_support = parse_platform_support(starter_msg.content)
+            price_promo_tags = calculate_tags(game_data)
+            await apply_tags_to_thread(thread, channel, price_promo_tags, platform_support)
+            await asyncio.sleep(0.3)
+        except Exception as e:
+            log.error(f"  âŒ Error updating deal tags for {thread.name}: {e}", exc_info=True)
+
 
 async def update_all_tags(client, channel):
     """

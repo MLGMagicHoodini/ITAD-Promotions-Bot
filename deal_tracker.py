@@ -37,6 +37,9 @@ DATA_DIR.mkdir(exist_ok=True)
 DEAL_HISTORY_FILE = DATA_DIR / "deal_history.json"
 
 BATCH_SIZE = 20
+PRICE_BUCKET_SIZE = 0.50
+DISCOUNT_NOISE_TOLERANCE = 1
+MIN_NOTIFY_DISCOUNT = 50
 
 
 # ---------------------------------------------------------------------------
@@ -94,7 +97,66 @@ def _bucket_price(price: float) -> float:
     """
     if price == 0:
         return 0.0
-    return round(round(price / 0.50) * 0.50, 2)
+    return round(round(price / PRICE_BUCKET_SIZE) * PRICE_BUCKET_SIZE, 2)
+
+
+def is_deal_historical_low(game_data: dict, price: float) -> bool:
+    """Return True when the given price is at or below ITAD's historical low."""
+    hl = game_data.get("historyLow", {}).get("all", {})
+    return bool(hl and hl.get("amount") is not None and price <= hl["amount"])
+
+
+def get_best_current_deal(game_data: dict) -> dict | None:
+    """
+    Return the best real active deal from ITAD data.
+
+    ITAD price responses can include regular store prices. Those are useful for
+    base price tags, but they should not trigger promo notifications or keep a
+    thread open as an active deal.
+    """
+    active_deals = []
+    for deal in game_data.get("deals", []) or []:
+        price = deal.get("price", {}).get("amount")
+        regular = deal.get("regular", {}).get("amount")
+        discount = deal.get("cut", 0) or 0
+
+        if price is None:
+            continue
+
+        if regular == 0 and price == 0:
+            continue
+
+        if price == 0 or discount > 0 or (regular is not None and price < regular):
+            active_deals.append(deal)
+
+    if not active_deals:
+        return None
+
+    return min(active_deals, key=lambda x: x.get("price", {}).get("amount", float("inf")))
+
+
+def deal_qualifies_for_notification(game_data: dict, deal: dict) -> bool:
+    """Apply the bot's hard floor: 50%+, free promo, or historical low."""
+    price = deal.get("price", {}).get("amount", 0)
+    regular = deal.get("regular", {}).get("amount", 0)
+    discount = deal.get("cut", 0) or 0
+
+    if price == 0 and regular == 0:
+        return False
+
+    is_free = price == 0 and regular > 0
+    return is_free or is_deal_historical_low(game_data, price) or discount >= MIN_NOTIFY_DISCOUNT
+
+
+def is_materially_better(current: dict, new_price: float, new_discount: int) -> bool:
+    """Compare deals while ignoring cent-level price and 1% discount noise."""
+    current_price = current.get("price", float("inf"))
+    current_discount = current.get("discount", 0) or 0
+
+    return (
+        _bucket_price(new_price) < _bucket_price(current_price)
+        or new_discount > current_discount + DISCOUNT_NOISE_TOLERANCE
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -125,8 +187,18 @@ def is_new_deal(thread_key: str, price: float, discount: int,
     prev_discount = prev.get("discount")
     prev_expiry   = prev.get("expiry")
 
-    if bucketed_price != prev_bucketed or discount != prev_discount:
-        if is_expired(prev_expiry) or bucketed_price < prev_bucketed or discount > prev_discount:
+    price_changed = bucketed_price != prev_bucketed
+    discount_changed = (
+        prev_discount is None
+        or abs(discount - prev_discount) > DISCOUNT_NOISE_TOLERANCE
+    )
+
+    if price_changed or discount_changed:
+        better_discount = (
+            prev_discount is not None
+            and discount > prev_discount + DISCOUNT_NOISE_TOLERANCE
+        )
+        if is_expired(prev_expiry) or prev_bucketed is None or bucketed_price < prev_bucketed or better_discount:
             return True, f"deal changed (€{prev_price}/-{prev_discount}% → €{price}/-{discount}%)"
         return False, f"deal changed but previous still active and not better (€{price}/-{discount}%)"
 
@@ -150,6 +222,26 @@ def record_deal(thread_key: str, game_id: str, game_title: str,
         "last_seen":  datetime.now(timezone.utc).isoformat(),
     }
     return history
+
+
+def record_deals_seen(new_deals: dict):
+    """Persist deal history after the notification pipeline has run."""
+    if not new_deals:
+        return
+
+    history = load_json(DEAL_HISTORY_FILE)
+    for thread_key, deal in new_deals.items():
+        history = record_deal(
+            thread_key,
+            deal["game_id"],
+            deal["game_title"],
+            deal["shop"],
+            deal["price"],
+            deal["discount"],
+            deal.get("expiry"),
+            history,
+        )
+    save_json(DEAL_HISTORY_FILE, history)
 
 
 # ---------------------------------------------------------------------------
@@ -248,12 +340,11 @@ async def check_for_new_deals(forum) -> dict:
             log.warning(f"  ⚠️ No price data for {game_title}")
             continue
 
-        deals = game_data.get("deals")
-        if not deals:
+        best = get_best_current_deal(game_data)
+        if not best:
             log.info(f"  ℹ️ No active deals for {game_title}")
             continue
 
-        best     = min(deals, key=lambda x: x.get("price", {}).get("amount", float("inf")))
         price    = best.get("price",   {}).get("amount", 0)
         regular  = best.get("regular", {}).get("amount", 0)
         discount = best.get("cut", 0)
@@ -266,13 +357,10 @@ async def check_for_new_deals(forum) -> dict:
             continue
 
         is_free           = (price == 0 and regular > 0)
-        is_historical_low = False
-        hl = game_data.get("historyLow", {}).get("all", {})
-        if hl and hl.get("amount") is not None:
-            is_historical_low = price <= hl["amount"]
+        is_historical_low = is_deal_historical_low(game_data, price)
 
         # ── Hard floor: 50% minimum discount ─────────────────────────────
-        if not is_free and not is_historical_low and discount < 50:
+        if not deal_qualifies_for_notification(game_data, best):
             log.info(f"  ⏭️ {game_title}: -{discount}% is below 50% hard floor — skipping")
             continue
 
@@ -286,11 +374,6 @@ async def check_for_new_deals(forum) -> dict:
 
         if not fire:
             continue
-
-        # Record immediately to prevent double-firing
-        history = record_deal(thread_key, game_id, game_title,
-                              shop, price, discount, expiry, history)
-        save_json(DEAL_HISTORY_FILE, history)
 
         thread_url = f"https://discord.com/channels/{thread.guild.id}/{thread_id}"
 
@@ -306,6 +389,7 @@ async def check_for_new_deals(forum) -> dict:
             "is_free":           is_free,
             "is_historical_low": is_historical_low,
             "thread_url":        thread_url,
+            "game_data":         game_data,
         }
 
     log.info(f"\n📊 Deal check complete — {len(new_deals)} new deal(s) found\n")

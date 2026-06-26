@@ -31,7 +31,7 @@ from config import (
     TIER3_MAX_PRICE
 )
 from old_deal_remover import remove_deal_for_thread, is_better_deal
-from deal_tracker import load_json, save_json
+from deal_tracker import load_json, save_json, is_expired
 from logger import setup_logger
 
 log = setup_logger("subscriber_notifier")
@@ -176,7 +176,8 @@ async def notify_subscribers(new_deals: dict):
 
         # ── Better deal check ─────────────────────────────────────────────
         existing = deal_messages.get(thread_key)
-        if existing and not is_better_deal(existing, price, discount):
+        existing_expired = bool(existing and is_expired(existing.get("expiry")))
+        if existing and not existing_expired and not is_better_deal(existing, price, discount):
             log.info(f"  ⏭️ Existing deal is equal or better — skipping")
             skipped += 1
             continue
@@ -185,7 +186,8 @@ async def notify_subscribers(new_deals: dict):
             # Remove old deal message first
             if existing:
                 log.info(f"  🗑️ Removing previous deal message before posting new one")
-                await remove_deal_for_thread(thread, reason="superseded")
+                reason = "expired" if existing_expired else "superseded"
+                await remove_deal_for_thread(thread, reason=reason)
                 deal_messages.pop(thread_key, None)  # Keep local dict in sync with file
 
             # Unarchive thread if needed

@@ -31,14 +31,23 @@ import asyncio
 import discord
 from datetime import datetime, timezone
 from pathlib import Path
-from config import FORUM_CHANNEL_ID
-from deal_tracker import load_json, save_json, is_expired
+from config import FORUM_CHANNEL_ID, DISCORD_TOKEN
+from itad_api import fetch_prices_batch
+from deal_tracker import (
+    load_json,
+    save_json,
+    is_expired,
+    is_materially_better,
+    get_best_current_deal,
+    deal_qualifies_for_notification,
+)
 from logger import setup_logger
 
 log = setup_logger("old_deal_remover")
 
 DATA_DIR      = Path("data")
 MESSAGES_FILE = DATA_DIR / "deal_messages.json"
+BATCH_SIZE = 20
 
 
 # ---------------------------------------------------------------------------
@@ -55,10 +64,7 @@ def is_better_deal(current: dict, new_price: float, new_discount: int) -> bool:
 
     Both conditions are checked independently — only one needs to be true.
     """
-    current_price    = current.get("price",    float("inf"))
-    current_discount = current.get("discount", 0)
-
-    return new_price < current_price or new_discount > current_discount
+    return is_materially_better(current, new_price, new_discount)
 
 
 # ---------------------------------------------------------------------------
@@ -161,6 +167,28 @@ async def remove_deal_for_thread(thread, reason: str = "expired") -> bool:
 # Scheduled cleanup pass
 # ---------------------------------------------------------------------------
 
+async def _fetch_tracked_price_lookup(deal_messages: dict) -> dict | None:
+    """Fetch ITAD prices only for games with currently tracked alert messages."""
+    game_ids = sorted({
+        entry.get("game_id")
+        for entry in deal_messages.values()
+        if entry.get("game_id")
+    })
+    if not game_ids:
+        return {}
+
+    all_prices = []
+    for batch_start in range(0, len(game_ids), BATCH_SIZE):
+        batch = game_ids[batch_start:batch_start + BATCH_SIZE]
+        prices = await fetch_prices_batch(batch)
+        if prices is None:
+            return None
+        all_prices.extend(prices)
+        await asyncio.sleep(0.5)
+
+    return {p["id"]: p for p in all_prices}
+
+
 async def cleanup_all_threads(client):
     """
     Scheduled cleanup pass — removes all expired deal messages across all threads.
@@ -173,10 +201,15 @@ async def cleanup_all_threads(client):
         return
 
     deal_messages = load_json(MESSAGES_FILE)
+    initial_total = len(deal_messages)
 
     if not deal_messages:
         log.info("📭 No tracked deal messages — nothing to clean up")
         return
+
+    price_lookup = await _fetch_tracked_price_lookup(deal_messages)
+    if price_lookup is None:
+        log.warning("Could not fetch current ITAD prices; falling back to expiry-only cleanup")
 
     # Fetch all threads so we can operate on them
     threads = list(forum.threads)
@@ -201,7 +234,17 @@ async def cleanup_all_threads(client):
         price      = entry.get("price", 0)
         discount   = entry.get("discount", 0)
 
-        if not is_expired(expiry):
+        removal_reason = None
+        if is_expired(expiry):
+            removal_reason = "expired"
+        elif price_lookup is not None and entry.get("game_id"):
+            game_data = price_lookup.get(entry["game_id"])
+            if game_data:
+                best = get_best_current_deal(game_data)
+                if not best or not deal_qualifies_for_notification(game_data, best):
+                    removal_reason = "no active qualifying deal"
+
+        if not removal_reason:
             log.debug(f"⏭️ Keeping active deal: {game_title} — €{price:.2f} (-{discount}%)")
             total_kept += 1
             continue
@@ -216,7 +259,7 @@ async def cleanup_all_threads(client):
             total_not_found += 1
             continue
 
-        removed = await remove_deal_for_thread(thread, reason="expired")
+        removed = await remove_deal_for_thread(thread, reason=removal_reason)
         if removed:
             total_removed += 1
         else:

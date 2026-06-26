@@ -25,15 +25,21 @@ import discord
 from datetime import datetime
 from pathlib import Path
 from discord.ext import tasks
-from config import DISCORD_TOKEN, FORUM_CHANNEL_ID
+from config import (
+    DISCORD_TOKEN,
+    FORUM_CHANNEL_ID,
+    DEAL_CHECK_INTERVAL_HOURS,
+    CLEANUP_INTERVAL_HOURS,
+    TAG_UPDATE_INTERVAL_HOURS,
+)
 from logger import setup_logger
 
-from deal_tracker import check_for_new_deals
+from deal_tracker import check_for_new_deals, record_deals_seen
 from deal_notifier import notify_channel
 from subscriber_notifier import notify_subscribers
 from old_deal_remover import cleanup_all_threads
 from auto_archive import sync_thread_archive_state
-from auto_tag import update_all_tags
+from auto_tag import update_all_tags, update_tags_for_deals
 from subscription_manager import sync_on_startup, on_reaction_add, on_reaction_remove
 
 log = setup_logger("main")
@@ -70,6 +76,7 @@ class ITADBot(discord.Client):
         intents.members          = True
         intents.reactions        = True
         super().__init__(intents=intents)
+        self._startup_synced = False
 
     async def setup_hook(self):
         self.deal_check_task.start()
@@ -82,13 +89,21 @@ class ITADBot(discord.Client):
         log.info(f"✅ Logged in as {self.user}")
         log.info(f"📅 Started at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
         log.info(f"📋 Schedules:")
-        log.info(f"   📢 Deal checks:    Every 15 minutes")
-        log.info(f"   🗑️  Cleanup:        Every 2 hours")
-        log.info(f"   🏷️  Tag updates:    Every 8 hours")
+        log.info(f"   📢 Deal checks:    Every {DEAL_CHECK_INTERVAL_HOURS:g} hour(s)")
+        log.info(f"   🗑️  Cleanup:        Every {CLEANUP_INTERVAL_HOURS:g} hour(s)")
+        log.info(f"   🏷️  Tag updates:    Every {TAG_UPDATE_INTERVAL_HOURS:g} hour(s)")
         log.info(f"   🦉 Subscriptions:  Real-time reactions + startup sync")
 
+        if self._startup_synced:
+            return
+
+        self._startup_synced = True
         log.info("🔄 Running startup subscription sync...")
         await sync_on_startup(self)
+
+        log.info("Running startup cleanup + archive sync...")
+        await cleanup_all_threads(self)
+        await sync_thread_archive_state(self)
 
     # ── Real-time reaction events ─────────────────────────────────────────
 
@@ -100,7 +115,7 @@ class ITADBot(discord.Client):
 
     # ── Scheduled tasks ───────────────────────────────────────────────────
 
-    @tasks.loop(minutes=15)
+    @tasks.loop(hours=DEAL_CHECK_INTERVAL_HOURS)
     async def deal_check_task(self):
         """
         Check ITAD for new deals and notify both the channel and thread subscribers.
@@ -113,8 +128,10 @@ class ITADBot(discord.Client):
 
             if new_deals:
                 log.info(f"  🔔 {len(new_deals)} new deal(s) — notifying...")
+                await update_tags_for_deals(forum, new_deals)
                 await notify_subscribers(new_deals)
                 await notify_channel(self, new_deals)
+                record_deals_seen(new_deals)
             else:
                 log.info("  ℹ️ No new deals found")
 
@@ -122,7 +139,7 @@ class ITADBot(discord.Client):
         except Exception as e:
             log.error(f"❌ Error in deal check: {e}", exc_info=True)
 
-    @tasks.loop(hours=2)
+    @tasks.loop(hours=CLEANUP_INTERVAL_HOURS)
     async def cleanup_task(self):
         """
         Clean up expired deal messages, then sync thread archive state.
@@ -140,7 +157,7 @@ class ITADBot(discord.Client):
         except Exception as e:
             log.error(f"❌ Error in cleanup task: {e}", exc_info=True)
 
-    @tasks.loop(hours=8)
+    @tasks.loop(hours=TAG_UPDATE_INTERVAL_HOURS)
     async def tag_update_task(self):
         """Update price, promo, and platform tags for all threads in one pass."""
         try:
