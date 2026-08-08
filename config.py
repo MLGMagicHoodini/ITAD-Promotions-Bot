@@ -35,6 +35,11 @@ if not DISCORD_TOKEN or not ITAD_KEY:
 # Discord IDs
 # ---------------------------------------------------------------------------
 
+# Your server's guild ID — used to sync slash commands instantly.
+# Find it by enabling Developer Mode in Discord, then right-clicking your server.
+# Leave as None to sync globally (takes up to 1 hour to propagate).
+GUILD_ID = int(os.getenv("GUILD_ID")) if os.getenv("GUILD_ID") else None
+
 # Forum channel where game threads live
 FORUM_CHANNEL_ID = 1335236748220829756
 

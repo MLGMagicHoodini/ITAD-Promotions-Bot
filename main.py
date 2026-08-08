@@ -24,6 +24,7 @@ import asyncio
 import discord
 from datetime import datetime
 from pathlib import Path
+from discord import app_commands
 from discord.ext import tasks
 from config import (
     DISCORD_TOKEN,
@@ -31,6 +32,7 @@ from config import (
     DEAL_CHECK_INTERVAL_HOURS,
     CLEANUP_INTERVAL_HOURS,
     TAG_UPDATE_INTERVAL_HOURS,
+    GUILD_ID,
 )
 from logger import setup_logger
 
@@ -41,6 +43,7 @@ from old_deal_remover import cleanup_all_threads
 from auto_archive import sync_thread_archive_state
 from auto_tag import update_all_tags, update_tags_for_deals
 from subscription_manager import sync_on_startup, on_reaction_add, on_reaction_remove
+from game_post import setup_game_post_command
 
 log = setup_logger("main")
 
@@ -76,9 +79,25 @@ class ITADBot(discord.Client):
         intents.members          = True
         intents.reactions        = True
         super().__init__(intents=intents)
+        self.tree            = app_commands.CommandTree(self)
         self._startup_synced = False
 
     async def setup_hook(self):
+        guild_obj = discord.Object(id=GUILD_ID) if GUILD_ID else None
+
+        # Register /gamepost scoped to the guild (instant) or globally (up to 1 hr)
+        setup_game_post_command(self.tree, guild=guild_obj)
+
+        if guild_obj:
+            # Sync to this guild only — shows up immediately
+            await self.tree.sync(guild=guild_obj)
+            # Clear any leftover globally-synced copies (fixes duplicate commands)
+            await self.tree.sync()
+            log.info(f"✅ Slash commands synced to guild {GUILD_ID} (globals cleared)")
+        else:
+            await self.tree.sync()
+            log.info("✅ Slash commands synced globally (may take up to 1 hour)")
+
         self.deal_check_task.start()
         self.cleanup_task.start()
         self.tag_update_task.start()
