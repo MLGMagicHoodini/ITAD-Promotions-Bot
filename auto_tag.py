@@ -98,7 +98,7 @@ def parse_platform_support(content: str) -> dict:
 # Tag calculation
 # ---------------------------------------------------------------------------
 
-_PRICE_THRESHOLDS = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 80]
+_PRICE_THRESHOLDS = [5, 10, 20, 30, 40, 50, 60, 70]
 
 
 def get_price_tag_id(price: float) -> int | None:
@@ -109,7 +109,7 @@ def get_price_tag_id(price: float) -> int | None:
     €0.01–€4.99 → Under 5€
     €5.00–€9.99 → Under 10€
     ...
-    > €80       → No price tag
+    > €70       → No price tag
     """
     if price == 0:
         return TAG_IDS["Free"]

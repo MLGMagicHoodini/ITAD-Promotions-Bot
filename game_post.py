@@ -9,7 +9,11 @@ All three require Manage Messages.
 """
 
 import re
+import os
+import time
+import asyncio
 import discord
+import aiohttp
 from discord import app_commands, ui
 from config import FORUM_CHANNEL_ID
 from logger import setup_logger
@@ -55,7 +59,27 @@ OTHER_LINK_ICONS: dict[str, str] = {
     "tiktok":    "🎵",
     "instagram": "📷",
     "github":    "🐙",
+    "steamdb":   "📊",
 }
+
+# Guild emoji short-name aliases — tried before the generic key/KEY/Key fallbacks.
+# Add entries here when the guild uses a short code (e.g. "YT") instead of the
+# full key name (e.g. "youtube") for a custom emoji.
+_EMOJI_ALIASES: dict[str, tuple[str, ...]] = {
+    "youtube":        ("YT",),
+    "facebook":       ("FB",),
+    "microsoft":      ("MS",),
+    "microsoftstore": ("MS",),
+    "tiktok":         ("TT",),
+    "instagram":      ("IG",),
+}
+
+
+def _icon_for(guild: discord.Guild | None, key: str, fallback: str) -> str:
+    """Resolve a guild custom emoji for a link key, trying short aliases first."""
+    extra = _EMOJI_ALIASES.get(key, ())
+    return _emoji(guild, *extra, key, key.upper(), key.title(), fallback=fallback)
+
 
 _STORE_NAME_MAP: dict[str, str] = {
     "isthereanydeal":  "ITAD",
@@ -246,6 +270,492 @@ def parse_legacy_post(content: str) -> tuple[str, str, str, str, str]:
 
 
 # ---------------------------------------------------------------------------
+# Auto-fetch — Steam, ProtonDB, IGDB
+# ---------------------------------------------------------------------------
+#
+# Required env vars (only for IGDB — the rest are key-free):
+#   IGDB_CLIENT_ID      — from https://dev.twitch.tv/console
+#   IGDB_CLIENT_SECRET  — same place
+#
+# Steam and ProtonDB work without any credentials.
+# ---------------------------------------------------------------------------
+
+_IGDB_CLIENT_ID     = os.getenv("IGDB_CLIENT_ID", "")
+_IGDB_CLIENT_SECRET = os.getenv("IGDB_CLIENT_SECRET", "")
+
+# Cached IGDB token: (access_token, unix expiry timestamp)
+_igdb_token_cache: tuple[str, float] | None = None
+
+
+async def _igdb_token(session: aiohttp.ClientSession) -> str:
+    """Return a valid Twitch/IGDB OAuth2 token, auto-refreshing when expired."""
+    global _igdb_token_cache
+    if _igdb_token_cache:
+        token, expiry = _igdb_token_cache
+        if time.time() < expiry - 60:
+            return token
+    async with session.post(
+        "https://id.twitch.tv/oauth2/token",
+        params={
+            "client_id":     _IGDB_CLIENT_ID,
+            "client_secret": _IGDB_CLIENT_SECRET,
+            "grant_type":    "client_credentials",
+        },
+    ) as resp:
+        data = await resp.json()
+    token = data["access_token"]
+    _igdb_token_cache = (token, time.time() + data.get("expires_in", 3600))
+    return token
+
+
+# IGDB age-rating enumerations
+_IGDB_ESRB = {1: "RP", 2: "EC", 3: "E", 4: "E10+", 5: "T", 6: "M", 7: "AO"}
+_IGDB_PEGI = {1: "3",  2: "7",  3: "12", 4: "16",  5: "18"}
+
+
+async def _fetch_igdb(title: str, session: aiohttp.ClientSession) -> dict[str, str]:
+    """
+    Query IGDB for Metacritic score, PEGI, and ESRB rating by game title.
+    Returns a dict with any subset of keys: metacritic, pegi, esrb.
+    Returns {} when IGDB credentials are not configured or on any error.
+    """
+    if not (_IGDB_CLIENT_ID and _IGDB_CLIENT_SECRET):
+        return {}
+    try:
+        token = await _igdb_token(session)
+        headers = {
+            "Client-ID":     _IGDB_CLIENT_ID,
+            "Authorization": f"Bearer {token}",
+            "Accept":        "application/json",
+        }
+        # Fetch top 5 results — we scan them all to find the one with age ratings
+        body = (
+            f'search "{title}"; '
+            "fields name, aggregated_rating, aggregated_rating_count, "
+            "age_ratings.category, age_ratings.rating; "
+            "limit 5;"
+        )
+        async with session.post(
+            "https://api.igdb.com/v4/games",
+            headers=headers,
+            data=body,
+        ) as resp:
+            games = await resp.json()
+        if not games:
+            return {}
+
+        result: dict[str, str] = {}
+
+        # Priority 1: find a result that has age_ratings data
+        # Priority 2: fall back to first result for aggregated_rating only
+        best_with_ratings: dict | None = None
+        first_game = games[0]
+
+        for game in games:
+            if game.get("age_ratings"):
+                best_with_ratings = game
+                break
+
+        # Use the age-ratings game for ratings; first game for Metacritic score
+        rating_source = best_with_ratings or first_game
+        log.debug(
+            f"IGDB matched '{title}' → '{rating_source.get('name')}' "
+            f"(age_ratings={'yes' if rating_source.get('age_ratings') else 'none'})"
+        )
+
+        # Metacritic (aggregated_rating from first result — most relevant match)
+        if (mc := first_game.get("aggregated_rating")) and \
+                first_game.get("aggregated_rating_count", 0) >= 3:
+            result["metacritic"] = str(round(mc))
+
+        # ── Age ratings: try inline data first, then dedicated endpoint ───
+        inline_ratings = rating_source.get("age_ratings", [])
+
+        # If the inline expansion returned IDs only (list of ints) or was empty,
+        # fall back to a direct /age_ratings query using the game's IGDB ID.
+        def _has_expanded(ratings: list) -> bool:
+            return bool(ratings) and isinstance(ratings[0], dict)
+
+        if not _has_expanded(inline_ratings) and first_game.get("id"):
+            game_id = first_game["id"]
+            ar_body = f"fields category, rating; where game = {game_id}; limit 10;"
+            try:
+                async with session.post(
+                    "https://api.igdb.com/v4/age_ratings",
+                    headers=headers,
+                    data=ar_body,
+                ) as ar_resp:
+                    inline_ratings = await ar_resp.json()
+                log.debug(f"IGDB /age_ratings fallback for game {game_id}: {inline_ratings}")
+            except Exception as e:
+                log.warning(f"IGDB /age_ratings fallback failed: {e}")
+                inline_ratings = []
+
+        # Parse whichever source we ended up with
+        for ar in inline_ratings:
+            if not isinstance(ar, dict):
+                continue
+            cat = ar.get("category")
+            rat = ar.get("rating")
+            if cat == 1 and rat in _IGDB_ESRB:   # 1 = ESRB
+                result["esrb"] = _IGDB_ESRB[rat]
+            elif cat == 2 and rat in _IGDB_PEGI:  # 2 = PEGI
+                result["pegi"] = _IGDB_PEGI[rat]
+
+        return result
+    except Exception as e:
+        log.warning(f"IGDB fetch failed for '{title}': {e}")
+        return {}
+
+
+async def _fetch_steam_page_anticheat(app_id: str, session: aiohttp.ClientSession) -> str | None:
+    """
+    Last-resort anti-cheat detection: fetch the Steam store page HTML and
+    scan the anti-cheat notice section added in Oct 2024.
+    Returns a display label (e.g. "EAC") or None.
+    """
+    _AC_PAGE = [
+        (r"[Ee]asy\s*[Aa]nti[-\s]?[Cc]heat", "EAC"),
+        (r"[Bb]attle[Ee]ye",                   "BattlEye"),
+        (r"[Vv]anguard",                        "Vanguard"),
+        (r"FACEIT",                             "FACEIT"),
+        (r"[Pp]unk[Bb]uster",                   "PunkBuster"),
+        (r"nProtect|GameGuard",                 "nProtect GameGuard"),
+        (r"mhyprot",                            "miHoYo AC"),
+    ]
+    try:
+        async with session.get(
+            f"https://store.steampowered.com/app/{app_id}/",
+            headers={
+                "User-Agent":      "Mozilla/5.0 (compatible; gamebot/1.0)",
+                "Accept-Language": "en-US,en;q=0.9",
+                # Bypass age-gate for Mature games
+                "Cookie": "birthtime=0; lastagecheckage=1-0-1990; wants_mature_content=1",
+            },
+            timeout=aiohttp.ClientTimeout(total=15),
+        ) as resp:
+            if resp.status != 200:
+                return None
+            html = await resp.text()
+
+        # Only scan text near "Anti-Cheat" / "Kernel Level" context to avoid
+        # false positives from user reviews or descriptions mentioning other games
+        contexts = re.findall(
+            r".{0,300}(?:[Aa]nti[-\s]?[Cc]heat|[Kk]ernel\s*[Ll]evel).{0,300}",
+            html,
+        )
+        if not contexts:
+            return None
+        ctx = " ".join(contexts)
+        for pattern, label in _AC_PAGE:
+            if re.search(pattern, ctx):
+                return label
+        return None
+    except Exception as e:
+        log.warning(f"Steam page AC scrape failed for app {app_id}: {e}")
+        return None
+
+
+async def _fetch_steam_details(app_id: str, session: aiohttp.ClientSession) -> dict[str, str]:
+    """
+    Fetch release date, controller support, disk space, VR status, and game modes
+    from Steam appdetails.  Returns a dict with any subset of those keys.
+    """
+    try:
+        async with session.get(
+            f"https://store.steampowered.com/api/appdetails?appids={app_id}&l=en"
+        ) as resp:
+            data = await resp.json(content_type=None)
+        info = (data or {}).get(app_id, {})
+        if not info.get("success"):
+            return {}
+        d = info.get("data", {})
+        result: dict[str, str] = {}
+
+        # ── Release date ──────────────────────────────────────────────────
+        rd = d.get("release_date", {})
+        if not rd.get("coming_soon") and (date_str := rd.get("date", "").strip()):
+            result["release"] = _fmt_date(date_str)
+
+        # ── Categories ────────────────────────────────────────────────────
+        cats      = d.get("categories", [])
+        cat_ids   = {c["id"]                         for c in cats}
+        cat_descs = {c.get("description", "").lower() for c in cats}
+
+        # Controller: id 28 = Full, 18 = Partial
+        if 28 in cat_ids:
+            result["controller"] = "Full"
+        elif 18 in cat_ids:
+            result["controller"] = "Partial"
+
+        # VR: any category whose description contains "vr"
+        vr_descs = [d for d in cat_descs if "vr" in d]
+        if vr_descs:
+            if any("only" in d for d in vr_descs):
+                result["vr"] = "VR Required"
+            else:
+                result["vr"] = "Optional VR"
+        else:
+            result["vr"] = "No VR"   # explicit — user can override manually
+
+        # Game modes from category descriptions
+        _MODE_MAP = [
+            ("singleplayer",  lambda ds: any("single" in d for d in ds)),
+            ("Multiplayer",   lambda ds: any("multi"  in d for d in ds)
+                                      or any("pvp"    in d for d in ds)),
+            ("Co-op",         lambda ds: any("co-op"  in d or "coop" in d for d in ds)),
+            ("Battle Royale", lambda ds: any("battle royale" in d          for d in ds)),
+            ("MMO",           lambda ds: any("mmo"    in d                 for d in ds)),
+        ]
+        modes = [label for label, check in _MODE_MAP if check(cat_descs)]
+        if modes:
+            # Normalise "singleplayer" capitalisation
+            result["modes"] = ", ".join(
+                "Singleplayer" if m == "singleplayer" else m for m in modes
+            )
+
+        # ── Metacritic — Steam stores the exact score directly ────────────
+        mc_data = d.get("metacritic", {})
+        if isinstance(mc_data, dict) and (mc_score := mc_data.get("score")):
+            result["metacritic"] = str(mc_score)
+
+        # ── Age ratings — Steam's ratings field (authoritative for Steam games) ─
+        # Structure: {"pegi": {"rating": "12", ...}, "esrb": {"rating": "t", ...}}
+        _ESRB_STEAM = {
+            "ec": "EC", "e": "E", "e10": "E10+",
+            "t": "T", "m": "M", "ao": "AO", "rp": "RP",
+        }
+        ratings = d.get("ratings", {})
+
+        pegi_data = ratings.get("pegi", {})
+        if pegi_rating := str(pegi_data.get("rating", "")).strip():
+            result["pegi"] = pegi_rating   # Already "3", "7", "12", "16", or "18"
+
+        esrb_data = ratings.get("esrb", {})
+        if esrb_raw := str(esrb_data.get("rating", "")).strip().lower():
+            result["esrb"] = _ESRB_STEAM.get(esrb_raw, esrb_raw.upper())
+
+        # ── Anti-cheat ────────────────────────────────────────────────────
+        #
+        # Source 1: Category ID 8 = Valve Anti-Cheat (VAC).
+        # Source 2: drm_notice — older field, still present for some games.
+        # Source 3: legal_notice — the new Oct-2024 kernel-level AC notice
+        #           ends up here for many titles (e.g. Smite shows EAC here).
+        # Source 4: anticheat_info / anti_cheat / anticheat — probe names
+        #           Steam may use in future API versions.
+        _AC_NAMES: list[tuple[str, str]] = [
+            ("easy anti-cheat",  "EAC"),
+            ("easyanticheat",    "EAC"),
+            ("battleye",         "BattlEye"),
+            ("battle-eye",       "BattlEye"),
+            ("vanguard",         "Vanguard"),
+            ("faceit",           "FACEIT"),
+            ("punkbuster",       "PunkBuster"),
+            ("nprotect",         "nProtect GameGuard"),
+            ("gameguard",        "nProtect GameGuard"),
+            ("mhyprot",          "miHoYo AC"),
+        ]
+
+        def _detect_ac(text: str) -> str | None:
+            t = text.lower()
+            for needle, label in _AC_NAMES:
+                if needle in t:
+                    return label
+            return None
+
+        detected_ac: str | None = None
+
+        if 8 in cat_ids:
+            detected_ac = "VAC"
+
+        if not detected_ac:
+            detected_ac = _detect_ac(d.get("drm_notice", ""))
+
+        if not detected_ac:
+            detected_ac = _detect_ac(d.get("legal_notice", ""))
+
+        if not detected_ac:
+            for key in ("anticheat_info", "anti_cheat", "anticheat"):
+                raw_ac = d.get(key, "")
+                if raw_ac:
+                    detected_ac = _detect_ac(raw_ac) or str(raw_ac).strip()
+                    break
+
+        # Last resort: scrape the Steam store page HTML for the new AC section
+        if not detected_ac:
+            detected_ac = await _fetch_steam_page_anticheat(app_id, session)
+
+        if detected_ac:
+            result["anticheat"] = detected_ac
+
+        # ── Disk space — parse from minimum PC requirements HTML ──────────
+        min_reqs = d.get("pc_requirements", {}).get("minimum", "")
+        if min_reqs:
+            # Strip tags then look for "Storage: XX GB available space"
+            m_disk = re.search(
+                r'[Ss]torage[^:]*:\s*(?:<[^>]+>)*\s*([^<\n]*?(?:\d+(?:\.\d+)?\s*(?:TB|GB|MB))[^<\n]*)',
+                min_reqs,
+            )
+            if m_disk:
+                disk_raw = re.sub(r"<[^>]+>", "", m_disk.group(1)).strip()
+                # Trim trailing filler like " available space"
+                disk_raw = re.sub(r"\s+available\s+space.*", "", disk_raw, flags=re.IGNORECASE)
+                result["disk"] = disk_raw.strip()
+
+        return result
+    except Exception as e:
+        log.warning(f"Steam appdetails failed for app {app_id}: {e}")
+        return {}
+
+
+async def _fetch_steam_reviews(app_id: str, session: aiohttp.ClientSession) -> dict[str, str]:
+    """
+    Fetch overall Steam review percentage (all languages, all time).
+    Returns {"steam_reviews": "<percent>"} or {}.
+    """
+    try:
+        async with session.get(
+            f"https://store.steampowered.com/appreviews/{app_id}"
+            "?json=1&num_per_page=0&language=all&purchase_type=all"
+        ) as resp:
+            data = await resp.json(content_type=None)
+        qs    = data.get("query_summary", {})
+        total = qs.get("total_reviews", 0)
+        pos   = qs.get("total_positive", 0)
+        if total > 0:
+            return {"steam_reviews": str(round(pos / total * 100))}
+        return {}
+    except Exception as e:
+        log.warning(f"Steam reviews failed for app {app_id}: {e}")
+        return {}
+
+
+async def _fetch_steam_players(app_id: str, session: aiohttp.ClientSession) -> dict[str, str]:
+    """Fetch live concurrent player count from the Steam Web API."""
+    try:
+        async with session.get(
+            f"https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid={app_id}"
+        ) as resp:
+            data = await resp.json(content_type=None)
+        count = data.get("response", {}).get("player_count", 0)
+        return {"players": f"{count:,}"} if count else {}
+    except Exception as e:
+        log.warning(f"Steam players failed for app {app_id}: {e}")
+        return {}
+
+
+async def _fetch_protondb(app_id: str, session: aiohttp.ClientSession) -> dict[str, str]:
+    """
+    Fetch the ProtonDB Proton compatibility tier for a Steam app.
+    Returns {"linux": "Platinum"} (capitalised) or {}.
+    """
+    try:
+        async with session.get(
+            f"https://www.protondb.com/api/v1/reports/summaries/{app_id}.json",
+            headers={"User-Agent": "gamebot/1.0"},
+        ) as resp:
+            if resp.status == 404:
+                return {}
+            data = await resp.json(content_type=None)
+        tier = data.get("tier", "").strip()
+        return {"linux": tier.capitalize()} if tier and tier != "pending" else {}
+    except Exception as e:
+        log.warning(f"ProtonDB failed for app {app_id}: {e}")
+        return {}
+
+
+async def _fetch_steamdb_last_update(app_id: str, session: aiohttp.ClientSession) -> dict[str, str]:
+    """
+    Scrape the SteamDB patchnotes page to find the date of the most recent
+    actual game patch / build release.
+
+    SteamDB embeds Unix timestamps as  data-time="<ts>"  on every date cell,
+    so we grab the first one we find — that's always the newest entry.
+
+    Returns {"last_update": "January 24, 2026"} or {} on any failure.
+    """
+    try:
+        async with session.get(
+            f"https://www.steamdb.info/app/{app_id}/patchnotes/",
+            headers={
+                "User-Agent":      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                                   "AppleWebKit/537.36 (KHTML, like Gecko) "
+                                   "Chrome/124.0.0.0 Safari/537.36",
+                "Accept":          "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "en-US,en;q=0.9",
+                "Referer":         "https://www.steamdb.info/",
+            },
+            timeout=aiohttp.ClientTimeout(total=15),
+        ) as resp:
+            if resp.status != 200:
+                log.warning(f"SteamDB patchnotes HTTP {resp.status} for app {app_id}")
+                return {}
+            html = await resp.text()
+
+        # SteamDB renders date cells as:
+        #   <td class="timeago" data-time="1737730500">Jan 24, 2026</td>
+        # The very first match is the most recent patch.
+        m = re.search(r'data-time="(\d+)"', html)
+        if not m:
+            log.debug(f"SteamDB patchnotes: no data-time found for app {app_id}")
+            return {}
+
+        from datetime import datetime as _dt
+        ts   = int(m.group(1))
+        date = _dt.utcfromtimestamp(ts).strftime("%B %d, %Y")
+        return {"last_update": date}
+
+    except Exception as e:
+        log.warning(f"SteamDB patchnotes failed for app {app_id}: {e}")
+        return {}
+
+
+async def _fetch_image_file(
+    url: str,
+    filename_stem: str,
+    session: aiohttp.ClientSession,
+) -> discord.File | None:
+    """
+    Download an image URL and return a discord.File ready to attach to a message.
+    The file is used as the forum thread's preview image (Discord reads the first
+    message's attachment, not the embed image, for the channel-list thumbnail).
+
+    Returns None on any download / size error so the caller can fall back gracefully.
+    """
+    try:
+        async with session.get(url, timeout=aiohttp.ClientTimeout(total=15)) as resp:
+            if resp.status != 200:
+                log.warning(f"Image fetch HTTP {resp.status} for {url}")
+                return None
+            # Cap at 8 MB — Discord's file-upload limit for bots is 8 MB (25 MB with Nitro boost)
+            content_length = int(resp.headers.get("Content-Length", 0))
+            if content_length > 8_000_000:
+                log.warning(f"Image too large ({content_length} bytes), skipping attachment")
+                return None
+            data = await resp.read()
+            if len(data) > 8_000_000:
+                log.warning(f"Image body too large ({len(data)} bytes), skipping attachment")
+                return None
+
+        # Derive a sensible extension from the Content-Type or URL
+        ct = resp.headers.get("Content-Type", "")
+        ext = (
+            ".gif"  if "gif"  in ct or url.lower().endswith(".gif")  else
+            ".webp" if "webp" in ct or url.lower().endswith(".webp") else
+            ".jpg"  if "jpeg" in ct or url.lower().endswith(".jpg")  else
+            ".png"
+        )
+        # Sanitise the stem so it's a safe filename
+        safe_stem = re.sub(r"[^\w\-]", "_", filename_stem)[:60]
+        filename  = f"{safe_stem}{ext}"
+
+        return discord.File(fp=__import__("io").BytesIO(data), filename=filename)
+    except Exception as e:
+        log.warning(f"Image download failed for {url}: {e}")
+        return None
+
+
+# ---------------------------------------------------------------------------
 # Embed builder
 # ---------------------------------------------------------------------------
 
@@ -265,6 +775,37 @@ _LINK_VERBS: dict[str, str] = {
     "site":      "Visit ↗",
     "discord":   "Join ↗",
 }
+
+
+def _fmt_date(raw: str) -> str:
+    """
+    Try to parse a common date string and return a pretty human-readable form.
+
+    Handles ISO (2024-01-15), EU slash or dash (15/01/2024, 15-01-2024),
+    dot-separated (15.01.2024), US slash (01/15/2024), month-name forms
+    (Jan 15 2024, 15 Jan 2024), and year-only ("2024").
+    Any unrecognised strings are returned unchanged.
+    """
+    from datetime import datetime as _dt
+    s = raw.strip()
+    # Normalise separators so dots/dashes/slashes all parse via the same fmt list.
+    # Replace dots with dashes first so "15.01.2024" → "15-01-2024".
+    normalised = s.replace(".", "-").replace("/", "-")
+    for fmt in (
+        "%Y-%m-%d",    # ISO: 2024-01-15
+        "%d-%m-%Y",    # EU:  15-01-2024  (and 15.01.2024, 15/01/2024 after norm)
+        "%m-%d-%Y",    # US:  01-15-2024
+        "%B %d, %Y",   # January 15, 2024
+        "%b %d, %Y",   # Jan 15, 2024
+        "%d %B %Y",    # 15 January 2024
+        "%d %b %Y",    # 15 Jan 2024
+    ):
+        for src in (normalised, s):
+            try:
+                return _dt.strptime(src, fmt).strftime("%B %d, %Y")
+            except ValueError:
+                pass
+    return s  # bare year, quarter ("Q3 2024"), or unrecognised — leave as-is
 
 
 def build_game_embed(
@@ -298,14 +839,11 @@ def build_game_embed(
     info = _parse_kv(game_info)
     plat = _parse_kv(platform) if platform.strip() else {}
 
-    # ── Description: blurb + rating/score line ────────────────────────────
+    # ── Description: blurb + release date ────────────────────────────────
+    # Ratings and scores are shown as dedicated fields below, not here.
     score_parts: list[str] = []
     if v := info.get("release") or info.get("releasedate"):
-        score_parts.append(f"📅 **{v}**")
-    if v := info.get("rating") or info.get("agerating"):
-        score_parts.append(f"🔞 **{v}**")
-    if v := info.get("metacritic"):
-        score_parts.append(f"⭐ **{v}**")
+        score_parts.append(f"📅 **{_fmt_date(v)}**")
 
     full_desc = description.strip()
     if score_parts:
@@ -318,8 +856,16 @@ def build_game_embed(
         if value and len(embed.fields) < 25:
             embed.add_field(name=name, value=value, inline=inline)
 
+    # ── Row 0: Age Rating | Metacritic | Steam Reviews ────────────────────
+    _f("🔞 Age Rating",    info.get("rating")      or info.get("agerating"))
+    _f("⭐ Metacritic",    info.get("metacritic"))
+    _f("👍 Steam Reviews", info.get("steamrating") or info.get("steamreviews"))
+
+    # ── Last Update (inline — slots into next available column) ───────────
+    _f("🔄 Last Update", info.get("lastupdate") or info.get("last_update"))
+
     # ── Row 1: Players | Disk | Modes ─────────────────────────────────────
-    _f("👥 Players",    info.get("players")  or info.get("playercount"))
+    _f("👥 Players",    info.get("players")  or info.get("playercount") or info.get("maxplayers"))
     _f("💿 Disk Space", info.get("disk")     or info.get("diskspace"))
     _f("🌐 Modes",      info.get("modes"))
 
@@ -329,12 +875,30 @@ def build_game_embed(
     _f("🎮 Controller",  plat.get("controller"))
 
     # ── Row 3: VR | Mods ─────────────────────────────────────────────────
-    _f("🥽 VR",   plat.get("vr"))
-    _f("🧩 Mods", plat.get("mods") or plat.get("modsupport"))
+    _f("🥽 VR", plat.get("vr"))
+    # Mods: collect all "mods*" keys, render "Name: URL" entries as clickable links.
+    _link_re_mod = re.compile(r'^(.+?):\s*(https?://\S+)$')
+    mod_parts: list[str] = []
+    for k, v in plat.items():
+        if not (k == "mods" or k.startswith("mods")):
+            continue
+        m = _link_re_mod.match(v)
+        mod_parts.append(f"[{m.group(1).strip()} ↗]({m.group(2)})" if m else v)
+    if mod_parts:
+        _f("🧩 Mods", "\n".join(mod_parts))
 
-    # ── Linux — full width (value can include ProtonDB tier + emoji) ───────
+    # ── Linux — full width, tier emoji added here (not stored in value) ────
     if linux_val := plat.get("linux") or plat.get("linuxprotondb"):
-        _f("🐧 Linux / ProtonDB", linux_val, inline=False)
+        tier = linux_val.split()[0].lower()
+        tier_icon = {
+            "platinum": "✅",
+            "gold":     "🥇",
+            "silver":   "⚠️",
+            "bronze":   "🟫",
+            "borked":   "❌",
+        }.get(tier, "")
+        display = f"{tier_icon} {linux_val}".strip() if tier_icon else linux_val
+        _f("🐧 Linux / ProtonDB", display, inline=False)
 
     # ── Spacer before links ────────────────────────────────────────────────
     _spacer(embed)
@@ -345,7 +909,7 @@ def build_game_embed(
             if not url.startswith("http") or len(embed.fields) >= 25:
                 continue
             fallback_icon, label = STORE_SERVICES.get(key, ("🔗", key.title()))
-            icon = _emoji(guild, key, key.upper(), key.title(), fallback=fallback_icon)
+            icon = _icon_for(guild, key, fallback_icon)
             _f(f"{icon} {label}", f"[Open ↗]({url})")
 
     # ── Other Links — one inline field per link ────────────────────────────
@@ -364,7 +928,7 @@ def build_game_embed(
             if len(embed.fields) >= 25:
                 continue
             fallback_icon = OTHER_LINK_ICONS.get(key, "🔗")
-            icon  = _emoji(guild, key, key.upper(), key.title(), fallback=fallback_icon)
+            icon  = _icon_for(guild, key, fallback_icon)
             verb  = _LINK_VERBS.get(key, "Open ↗")
             _f(f"{icon} {key.title()}", f"[{verb}]({url})")
 
@@ -382,107 +946,1047 @@ def build_game_embed(
 
 
 # ---------------------------------------------------------------------------
-# Modal base
+# Wizard — state, section modals, and control view
 # ---------------------------------------------------------------------------
 
-class _GameModalBase(ui.Modal, title="🎮 Game Post"):
+from dataclasses import dataclass, field as _dc_field
 
-    description: ui.TextInput = ui.TextInput(
-        label="Description",
+
+@dataclass
+class WizardState:
+    """Accumulated data across all wizard steps for /gamepost and /gameedit."""
+    game_title: str
+    origin:     discord.Interaction           # original slash-command interaction
+    thread:     discord.Thread | None         # None = new post, set = existing thread
+    forum:      discord.ForumChannel | None   # set for /gamepost, None for /gameedit
+
+    # ── Description ───────────────────────────────────────────────────────
+    description: str = ""
+    # ── Ratings & Release ─────────────────────────────────────────────────
+    release:       str = ""
+    last_update:   str = ""   # date of last game patch, auto-fetched from SteamDB
+    pegi:          str = ""   # just the rating value, e.g. "18"
+    esrb:          str = ""   # just the rating value, e.g. "M"
+    metacritic:    str = ""   # just the number, e.g. "85" → auto-formatted to "85/100"
+    steam_reviews: str = ""   # just the percent, e.g. "94" → auto-formatted to "94% positive"
+    # ── Gameplay ──────────────────────────────────────────────────────────
+    players:   str = ""
+    disk:      str = ""
+    modes:     str = ""
+    crossplay: str = ""   # set via dropdown
+    # ── Compatibility ─────────────────────────────────────────────────────
+    linux:      str = ""
+    anticheat:  str = ""   # set via dropdown
+    controller: str = ""   # set via dropdown
+    vr:         str = ""
+    mods:       str = ""
+    # ── Store Links ───────────────────────────────────────────────────────
+    steam_url:    str = ""
+    gog_url:      str = ""
+    itad_url:     str = ""
+    other_stores: str = ""
+    # ── Other Links ───────────────────────────────────────────────────────
+    trailer_url:     str = ""
+    website_url:     str = ""
+    image_url:       str = ""   # becomes embed thumbnail; also attached as file on publish
+    other_links_raw: str = ""
+
+    filled: set[str] = _dc_field(default_factory=set)
+
+    def status_text(self) -> str:
+        def s(k: str) -> str:
+            return "🟢" if k in self.filled else "⬜"
+        mode = "📝 New Post" if self.thread is None else "✏️ Editing"
+        return (
+            f"## 🎮 {self.game_title}  ·  {mode}\n\n"
+            f"{s('description')} **Description**  *(required)*\n"
+            f"{s('ratings')}     **Ratings & Release**\n"
+            f"{s('gameplay')}    **Gameplay**\n"
+            f"{s('compat')}      **Compatibility**\n"
+            f"{s('stores')}      **Store Links**\n"
+            f"{s('links')}       **Other Links**\n\n"
+            f"-# Click a section to fill it in. Green = saved."
+        )
+
+    def to_embed_args(self) -> dict[str, str]:
+        info: list[str] = []
+        if self.release:
+            info.append(f"Release: {self.release}")
+        if self.last_update:
+            info.append(f"Last Update: {self.last_update}")
+
+        # PEGI / ESRB — combine when both present
+        pegi_str = f"PEGI {self.pegi}" if self.pegi else ""
+        esrb_str = f"ESRB {self.esrb}" if self.esrb else ""
+        if pegi_str and esrb_str:
+            info.append(f"Rating: {pegi_str} / {esrb_str}")
+        elif pegi_str:
+            info.append(f"Rating: {pegi_str}")
+        elif esrb_str:
+            info.append(f"Rating: {esrb_str}")
+
+        # Metacritic — auto-append /100 if user typed just a number
+        if self.metacritic:
+            mc = self.metacritic.strip()
+            info.append(f"Metacritic: {mc}/100" if mc.isdigit() else f"Metacritic: {mc}")
+
+        # Steam Reviews — auto-append "% positive" if user typed just a number
+        if self.steam_reviews:
+            sr = self.steam_reviews.strip().rstrip("%")
+            info.append(f"Steam Rating: {sr}% positive" if sr.isdigit() else f"Steam Rating: {self.steam_reviews}")
+
+        if self.players:   info.append(f"Players: {self.players}")
+        if self.disk:      info.append(f"Disk: {self.disk}")
+        if self.modes:     info.append(f"Modes: {self.modes}")
+        if self.crossplay: info.append(f"Crossplay: {self.crossplay}")
+
+        plat: list[str] = []
+        if self.linux:      plat.append(f"Linux: {self.linux}")
+        if self.anticheat:  plat.append(f"Anti-Cheat: {self.anticheat}")
+        if self.controller: plat.append(f"Controller: {self.controller}")
+        if self.vr:         plat.append(f"VR: {self.vr}")
+        # Mods: each line stored as its own key so _parse_kv doesn't swallow newlines.
+        # build_game_embed collects all "mods*" keys and renders them together.
+        if self.mods:
+            for i, ln in enumerate(self.mods.strip().splitlines()):
+                ln = ln.strip()
+                if ln:
+                    plat.append(f"Mods{i if i else ''}: {ln}")
+
+        stores: list[str] = []
+        if self.steam_url:    stores.append(f"Steam: {self.steam_url}")
+        if self.gog_url:      stores.append(f"GOG: {self.gog_url}")
+        if self.itad_url:     stores.append(f"ITAD: {self.itad_url}")
+        if self.other_stores: stores.extend(self.other_stores.strip().splitlines())
+
+        links: list[str] = []
+        if self.trailer_url:     links.append(f"Trailer: {self.trailer_url}")
+        if self.website_url:     links.append(f"Website: {self.website_url}")
+        if self.image_url:       links.append(f"thumbnail: {self.image_url}")
+        if self.other_links_raw: links.extend(self.other_links_raw.strip().splitlines())
+
+        return {
+            "description": self.description,
+            "game_info":   "\n".join(info),
+            "platform":    "\n".join(plat),
+            "store_links": "\n".join(stores),
+            "other_links": "\n".join(links),
+        }
+
+    @classmethod
+    def from_embed(
+        cls,
+        embed:      discord.Embed,
+        game_title: str,
+        origin:     discord.Interaction,
+        thread:     discord.Thread,
+    ) -> "WizardState":
+        """Reconstruct a WizardState from an existing embed for /gameedit pre-population."""
+        state = cls(game_title=game_title, origin=origin, thread=thread, forum=None)
+
+        raw = embed.description or ""
+        if "\n\n📅" in raw:
+            blurb, date_tail = raw.split("\n\n📅", 1)
+            state.description = blurb.strip()
+            state.release     = date_tail.strip().strip("*")
+        else:
+            state.description = raw.strip()
+
+        _FIELD_MAP: dict[str, str] = {
+            "🔄 Last Update":     "last_update",
+            "⭐ Metacritic":      "metacritic",
+            "👍 Steam Reviews":   "steam_reviews",
+            "👥 Players":         "players",
+            "💿 Disk Space":      "disk",
+            "🌐 Modes":           "modes",
+            "↔️ Crossplay":       "crossplay",
+            "🛡️ Anti-Cheat":      "anticheat",
+            "🎮 Controller":      "controller",
+            "🥽 VR":              "vr",
+            "🐧 Linux / ProtonDB": "linux",
+            "Linux / ProtonDB":   "linux",   # legacy label fallback
+        }
+        # Regex to reverse markdown link "[Name ↗](url)" → "Name: url"
+        _link_reverse_re = re.compile(r'\[([^\]]+?) ↗\]\(([^)]+)\)')
+        _STORE_LABELS = {label for _, label in STORE_SERVICES.values()}
+        _STORE_ATTR   = {"Steam": "steam_url", "GOG": "gog_url", "IsThereAnyDeal": "itad_url"}
+        _LINK_ATTR    = {"Trailer": "trailer_url", "Website": "website_url", "Site": "website_url"}
+
+        extra_stores: list[str] = []
+        extra_links:  list[str] = []
+        in_links = False
+
+        for fld in embed.fields:
+            name  = fld.name  or ""
+            value = fld.value or ""
+            if name == "\u200b":
+                in_links = True
+                continue
+            if not in_links:
+                # Age Rating: parse "PEGI 18 / ESRB M" back to separate fields
+                if name == "🔞 Age Rating":
+                    for part in value.split("/"):
+                        part = part.strip()
+                        if part.upper().startswith("PEGI "):
+                            state.pegi = part[5:].strip()
+                        elif part.upper().startswith("ESRB "):
+                            state.esrb = part[5:].strip()
+                    continue
+                attr = _FIELD_MAP.get(name)
+                if attr == "linux":
+                    # Strip the tier emoji prefix added by build_game_embed
+                    value = re.sub(r'^[✅🥇⚠️🟫❌]\s*', '', value)
+                    state.linux = value
+                elif attr == "metacritic":
+                    # Embed shows "78/100" — store just "78"
+                    m2 = re.search(r'\d+', value)
+                    state.metacritic = m2.group(0) if m2 else value
+                elif attr == "steam_reviews":
+                    # Embed shows "79% positive" — store just "79"
+                    m2 = re.search(r'\d+', value)
+                    state.steam_reviews = m2.group(0) if m2 else value
+                elif attr == "mods":
+                    # Reverse "Name ↗](url)" links back to "Name: url" per line
+                    lines = []
+                    for ln in value.splitlines():
+                        ln = ln.strip()
+                        if not ln:
+                            continue
+                        m2 = _link_reverse_re.search(ln)
+                        lines.append(f"{m2.group(1)}: {m2.group(2)}" if m2 else ln)
+                    state.mods = "\n".join(lines)
+                elif attr:
+                    setattr(state, attr, value)
+            else:
+                m = re.search(r"\(([^)]+)\)", value)
+                if not m:
+                    continue
+                url   = m.group(1)
+                label = name.split(" ", 1)[-1] if " " in name else name
+                if label in _STORE_LABELS:
+                    attr = _STORE_ATTR.get(label)
+                    if attr:
+                        setattr(state, attr, url)
+                    else:
+                        extra_stores.append(f"{label}: {url}")
+                else:
+                    attr = _LINK_ATTR.get(label)
+                    if attr:
+                        setattr(state, attr, url)
+                    else:
+                        extra_links.append(f"{label}: {url}")
+
+        if extra_stores: state.other_stores   = "\n".join(extra_stores)
+        if extra_links:  state.other_links_raw = "\n".join(extra_links)
+
+        # Restore image URL from the embed thumbnail/image
+        if embed.thumbnail and embed.thumbnail.url:
+            state.image_url = embed.thumbnail.url
+        elif embed.image and embed.image.url:
+            state.image_url = embed.image.url
+
+        if state.description:
+            state.filled.add("description")
+        if any([state.release, state.last_update, state.pegi, state.esrb,
+                state.metacritic, state.steam_reviews]):
+            state.filled.add("ratings")
+        if any([state.players, state.disk, state.modes, state.crossplay]):
+            state.filled.add("gameplay")
+        if any([state.linux, state.anticheat, state.controller, state.vr, state.mods]):
+            state.filled.add("compat")
+        if any([state.steam_url, state.gog_url, state.itad_url, state.other_stores]):
+            state.filled.add("stores")
+        if any([state.trailer_url, state.website_url, state.image_url, state.other_links_raw]):
+            state.filled.add("links")
+
+        return state
+
+
+# ---------------------------------------------------------------------------
+# Section modals
+# ---------------------------------------------------------------------------
+
+class _WizardSectionModal(ui.Modal):
+    def __init__(self, state: WizardState):
+        super().__init__()
+        self._state = state
+
+    async def _wizard_refresh(self, interaction: discord.Interaction) -> None:
+        """Defer the modal interaction and redraw the wizard message."""
+        await interaction.response.defer()
+        await self._state.origin.edit_original_response(
+            content=self._state.status_text(),
+            view=WizardView(self._state),
+        )
+
+    async def on_error(self, interaction: discord.Interaction, error: Exception) -> None:
+        log.error(f"{self.__class__.__name__} error: {error}", exc_info=True)
+        try:
+            await interaction.response.send_message(f"❌ `{error}`", ephemeral=True)
+        except Exception:
+            pass
+
+
+class DescriptionModal(_WizardSectionModal, title="📝 Description"):
+    text = ui.TextInput(
+        label="Game Description",
         style=discord.TextStyle.paragraph,
         placeholder="One-liner description of the game.",
         required=True,
         max_length=500,
     )
-    game_info: ui.TextInput = ui.TextInput(
-        label="Game Info + Multiplayer  (Key: Value)",
-        style=discord.TextStyle.paragraph,
-        placeholder="Release: 2024\nRating: PEGI 18\nMetacritic: 82/100\nPlayers: 1-4\nDisk: 50 GB\nModes: Co-op",
-        required=True,
+
+    def __init__(self, state: WizardState):
+        super().__init__(state)
+        if state.description:
+            self.text.default = state.description
+
+    async def on_submit(self, interaction: discord.Interaction):
+        self._state.description = self.text.value
+        self._state.filled.add("description")
+        await self._wizard_refresh(interaction)
+
+
+class RatingsModal(_WizardSectionModal, title="⭐ Ratings & Release"):
+    release       = ui.TextInput(
+        label="Release Date",
+        placeholder="Any format works — 2024-01-15 · 15/01/2024 · 15.01.2024 · Jan 15 2024",
+        required=False, max_length=50,
     )
-    platform: ui.TextInput = ui.TextInput(
-        label="Platform & Compatibility  (optional)",
-        style=discord.TextStyle.paragraph,
-        placeholder="Linux: Gold (ProtonDB)\nAnti-Cheat: None\nController: Full\nVR: No VR\nMods: Workshop",
-        required=False,
+    last_update   = ui.TextInput(
+        label="Last Update  (patch date)",
+        placeholder="Auto-filled from SteamDB — or enter manually e.g. Jan 24 2026",
+        required=False, max_length=50,
     )
-    store_links: ui.TextInput = ui.TextInput(
-        label="Store Links  (Name: URL per line)",
-        style=discord.TextStyle.paragraph,
-        placeholder="Steam: https://...\nGOG: https://...\nITAD: https://...\nHumble: https://...",
-        required=False,
+    metacritic    = ui.TextInput(label="Metacritic  (score)", placeholder="e.g. 85  →  shown as 85/100", required=False, max_length=20)
+    steam_reviews = ui.TextInput(label="Steam Reviews  (%)", placeholder="e.g. 94  →  shown as 94% positive", required=False, max_length=20)
+
+    def __init__(self, state: WizardState):
+        super().__init__(state)
+        if state.release:       self.release.default       = state.release
+        if state.last_update:   self.last_update.default   = state.last_update
+        if state.metacritic:    self.metacritic.default    = state.metacritic
+        if state.steam_reviews: self.steam_reviews.default = state.steam_reviews
+
+    async def on_submit(self, interaction: discord.Interaction):
+        # Normalise dates immediately so they're stored in a clean form.
+        raw_date   = self.release.value.strip()
+        raw_update = self.last_update.value.strip()
+        self._state.release       = _fmt_date(raw_date)   if raw_date   else ""
+        self._state.last_update   = _fmt_date(raw_update) if raw_update else ""
+        self._state.metacritic    = self.metacritic.value.strip()
+        self._state.steam_reviews = self.steam_reviews.value.strip()
+        if any([self._state.release, self._state.last_update, self._state.pegi,
+                self._state.esrb, self._state.metacritic, self._state.steam_reviews]):
+            self._state.filled.add("ratings")
+        else:
+            self._state.filled.discard("ratings")
+        await self._wizard_refresh(interaction)
+
+
+class GameplayModal(_WizardSectionModal, title="🎮 Gameplay — Players & Disk"):
+    players = ui.TextInput(
+        label="Concurrent Players",
+        placeholder="Type a number, or click 🔍 Auto-Fill in the toolbar to fetch from Steam automatically",
+        required=False, max_length=50,
     )
-    other_links: ui.TextInput = ui.TextInput(
+    disk = ui.TextInput(label="Disk Space", placeholder="e.g. 50 GB", required=False, max_length=30)
+
+    def __init__(self, state: WizardState):
+        super().__init__(state)
+        if state.players: self.players.default = state.players
+        if state.disk:    self.disk.default    = state.disk
+
+    async def on_submit(self, interaction: discord.Interaction):
+        self._state.players = self.players.value
+        self._state.disk    = self.disk.value
+        if any([self._state.players, self._state.disk, self._state.modes, self._state.crossplay]):
+            self._state.filled.add("gameplay")
+        else:
+            self._state.filled.discard("gameplay")
+        await self._wizard_refresh(interaction)
+
+
+class StoreLinksModal(_WizardSectionModal, title="🏪 Store Links"):
+    steam_url    = ui.TextInput(label="Steam URL",  placeholder="https://store.steampowered.com/app/...", required=False, max_length=200)
+    gog_url      = ui.TextInput(label="GOG URL",    placeholder="https://www.gog.com/game/...", required=False, max_length=200)
+    itad_url     = ui.TextInput(label="ITAD URL",   placeholder="https://isthereanydeal.com/game/...", required=False, max_length=200)
+    other_stores = ui.TextInput(label="Other Stores  (Name: URL per line)", style=discord.TextStyle.paragraph,
+                                placeholder="Humble: https://...\nEpic: https://...\nEA: https://...", required=False, max_length=500)
+
+    def __init__(self, state: WizardState):
+        super().__init__(state)
+        if state.steam_url:    self.steam_url.default    = state.steam_url
+        if state.gog_url:      self.gog_url.default      = state.gog_url
+        if state.itad_url:     self.itad_url.default     = state.itad_url
+        if state.other_stores: self.other_stores.default = state.other_stores
+
+    async def on_submit(self, interaction: discord.Interaction):
+        self._state.steam_url    = self.steam_url.value
+        self._state.gog_url      = self.gog_url.value
+        self._state.itad_url     = self.itad_url.value
+        self._state.other_stores = self.other_stores.value
+        if any([self._state.steam_url, self._state.gog_url,
+                self._state.itad_url, self._state.other_stores]):
+            self._state.filled.add("stores")
+        else:
+            self._state.filled.discard("stores")
+        await self._wizard_refresh(interaction)
+
+
+class OtherLinksModal(_WizardSectionModal, title="🌐 Other Links & Image"):
+    image_url = ui.TextInput(
+        label="Cover Image URL",
+        placeholder="https://... (shown as embed thumbnail and forum post preview)",
+        required=False, max_length=500,
+    )
+    trailer_url = ui.TextInput(label="Trailer URL",  placeholder="https://youtube.com/watch?v=...", required=False, max_length=200)
+    website_url = ui.TextInput(label="Website URL",  placeholder="https://...", required=False, max_length=200)
+    mods = ui.TextInput(
+        label="Mod Links  (Name: URL per line)",
+        style=discord.TextStyle.paragraph,
+        placeholder="Nexus Mods: https://nexusmods.com/game/...\nSteam Workshop: https://...",
+        required=False, max_length=400,
+    )
+    other_links_raw = ui.TextInput(
         label="Other Links  (Name: URL per line)",
         style=discord.TextStyle.paragraph,
-        placeholder="Trailer: https://...\nWebsite: https://...\nReddit: https://...\nThumbnail: https://...",
-        required=False,
+        placeholder="Reddit: https://...\nDiscord: https://...\nSteamDB: https://...",
+        required=False, max_length=400,
     )
 
-    def _build_embed(self, guild: discord.Guild | None, title: str | None = None) -> discord.Embed:
-        return build_game_embed(
-            description=self.description.value,
-            game_info=self.game_info.value,
-            platform=self.platform.value,
-            store_links=self.store_links.value,
-            other_links=self.other_links.value,
-            guild=guild,
-            title=title,
+    def __init__(self, state: WizardState):
+        super().__init__(state)
+        if state.image_url:       self.image_url.default       = state.image_url
+        if state.trailer_url:     self.trailer_url.default     = state.trailer_url
+        if state.website_url:     self.website_url.default     = state.website_url
+        if state.mods:            self.mods.default            = state.mods
+        if state.other_links_raw: self.other_links_raw.default = state.other_links_raw
+
+    async def on_submit(self, interaction: discord.Interaction):
+        self._state.image_url       = self.image_url.value.strip()
+        self._state.trailer_url     = self.trailer_url.value.strip()
+        self._state.website_url     = self.website_url.value.strip()
+        self._state.mods            = self.mods.value.strip()
+        self._state.other_links_raw = self.other_links_raw.value.strip()
+        if any([self._state.image_url, self._state.trailer_url, self._state.website_url,
+                self._state.mods, self._state.other_links_raw]):
+            self._state.filled.add("links")
+        else:
+            self._state.filled.discard("links")
+        await self._wizard_refresh(interaction)
+
+
+# ---------------------------------------------------------------------------
+# Wizard view — the control panel with section buttons + dropdown selects
+# ---------------------------------------------------------------------------
+
+def _compat_filled(state: "WizardState") -> bool:
+    return any([state.linux, state.anticheat, state.controller, state.vr])
+
+
+class WizardView(discord.ui.View):
+    def __init__(self, state: WizardState):
+        super().__init__(timeout=600)
+        self._state = state
+        _f = state.filled
+        if "description" in _f: self.btn_description.style = discord.ButtonStyle.success
+        if "ratings"     in _f: self.btn_ratings.style     = discord.ButtonStyle.success
+        if "gameplay"    in _f: self.btn_gameplay.style    = discord.ButtonStyle.success
+        if "compat"      in _f: self.btn_compat.style      = discord.ButtonStyle.success
+        if "stores"      in _f: self.btn_stores.style      = discord.ButtonStyle.success
+        if "links"       in _f: self.btn_links.style       = discord.ButtonStyle.success
+        # Rows 2-4: quick-access dropdowns always visible in the main wizard
+        self.add_item(_LinuxSelect(state, row=2))
+        self.add_item(_CrossplaySelect(state, row=3))
+        self.add_item(_ModesSelect(state, row=4))
+
+    # ── Row 0: section buttons ────────────────────────────────────────────
+    @discord.ui.button(label="📝 Description", style=discord.ButtonStyle.secondary, row=0)
+    async def btn_description(self, interaction: discord.Interaction, _: discord.ui.Button):
+        await interaction.response.send_modal(DescriptionModal(self._state))
+
+    @discord.ui.button(label="⭐ Ratings", style=discord.ButtonStyle.secondary, row=0)
+    async def btn_ratings(self, interaction: discord.Interaction, _: discord.ui.Button):
+        """Opens the Ratings sub-view (PEGI/ESRB dropdowns + date/scores modal)."""
+        await interaction.response.defer()
+        await self._state.origin.edit_original_response(
+            content=(
+                f"## 🎮 {self._state.game_title}  ·  ⭐ Ratings\n\n"
+                "Set PEGI and/or ESRB via the dropdowns below.\n"
+                "Click **📝 Date & Scores…** for release date, Metacritic, and Steam reviews.\n"
+                "Click **🔙 Back** when done."
+            ),
+            view=_RatingsView(self._state),
         )
 
-    async def on_error(self, interaction: discord.Interaction, error: Exception):
-        log.error(f"{self.__class__.__name__} error: {error}", exc_info=True)
-        msg = f"❌ Error: `{error}`"
-        if not interaction.response.is_done():
-            await interaction.response.send_message(msg, ephemeral=True)
+    @discord.ui.button(label="🎮 Gameplay", style=discord.ButtonStyle.secondary, row=0)
+    async def btn_gameplay(self, interaction: discord.Interaction, _: discord.ui.Button):
+        await interaction.response.send_modal(GameplayModal(self._state))
+
+    @discord.ui.button(label="🛡️ Compat", style=discord.ButtonStyle.secondary, row=0)
+    async def btn_compat(self, interaction: discord.Interaction, _: discord.ui.Button):
+        """Opens the Compat sub-view (VR / Controller / Anti-Cheat dropdowns + mod links)."""
+        await interaction.response.defer()
+        await self._state.origin.edit_original_response(
+            content=(
+                f"## 🎮 {self._state.game_title}  ·  🛡️ Compatibility\n\n"
+                "Use the dropdowns for VR, Controller, and Anti-Cheat.\n"
+                "Use **🌐 Other Links** in the main toolbar to add mod links.\n"
+                "Click **🔙 Back** when done."
+            ),
+            view=_CompatView(self._state),
+        )
+
+    # ── Row 1: links + actions ────────────────────────────────────────────
+    @discord.ui.button(label="🏪 Store Links", style=discord.ButtonStyle.secondary, row=1)
+    async def btn_stores(self, interaction: discord.Interaction, _: discord.ui.Button):
+        await interaction.response.send_modal(StoreLinksModal(self._state))
+
+    @discord.ui.button(label="🌐 Other Links", style=discord.ButtonStyle.secondary, row=1)
+    async def btn_links(self, interaction: discord.Interaction, _: discord.ui.Button):
+        await interaction.response.send_modal(OtherLinksModal(self._state))
+
+    @discord.ui.button(label="🔍 Auto-Fill", style=discord.ButtonStyle.secondary, row=1)
+    async def btn_autofill(self, interaction: discord.Interaction, _: discord.ui.Button):
+        """
+        Auto-fetch from Steam (players, release date, controller support, reviews),
+        ProtonDB (Linux rating), and IGDB (Metacritic score, PEGI, ESRB).
+        Skips any field that already has a value set.
+        Requires a Steam URL in Store Links — the App ID drives all lookups.
+        IGDB also requires IGDB_CLIENT_ID + IGDB_CLIENT_SECRET env vars.
+        """
+        if not self._state.steam_url:
+            await interaction.response.send_message(
+                "❌ Add a **Steam URL** in Store Links first — the App ID is used for all lookups.",
+                ephemeral=True,
+            )
+            return
+        m = re.search(r"/app/(\d+)", self._state.steam_url)
+        if not m:
+            await interaction.response.send_message(
+                "❌ Couldn't parse a Steam App ID from the URL.", ephemeral=True
+            )
+            return
+        app_id = m.group(1)
+        await interaction.response.defer(ephemeral=True)
+
+        filled:  list[str] = []
+        skipped: list[str] = []
+
+        def _apply(field: str, value: str, label: str) -> None:
+            """Set state field if empty; record filled/skipped."""
+            if not getattr(self._state, field):
+                setattr(self._state, field, value)
+                filled.append(label)
+            else:
+                skipped.append(label)
+
+        try:
+            async with aiohttp.ClientSession() as session:
+                # Run all sources concurrently
+                players_t  = _fetch_steam_players(app_id, session)
+                details_t  = _fetch_steam_details(app_id, session)
+                reviews_t  = _fetch_steam_reviews(app_id, session)
+                proton_t   = _fetch_protondb(app_id, session)
+                igdb_t     = _fetch_igdb(self._state.game_title, session)
+                steamdb_t  = _fetch_steamdb_last_update(app_id, session)
+
+                players_d, details_d, reviews_d, proton_d, igdb_d, steamdb_d = await asyncio.gather(
+                    players_t, details_t, reviews_t, proton_t, igdb_t, steamdb_t,
+                    return_exceptions=True,
+                )
+
+                # Gracefully unwrap any exceptions from gather
+                def _safe(d) -> dict:
+                    return d if isinstance(d, dict) else {}
+
+                players_d = _safe(players_d)
+                details_d = _safe(details_d)
+                reviews_d = _safe(reviews_d)
+                proton_d  = _safe(proton_d)
+                igdb_d    = _safe(igdb_d)
+                steamdb_d = _safe(steamdb_d)
+
+            # ── Apply results ──────────────────────────────────────────────
+            if v := players_d.get("players"):
+                _apply("players", v, f"👥 Players: **{v}**")
+
+            if v := details_d.get("release"):
+                _apply("release", v, f"📅 Release: **{v}**")
+
+            if v := details_d.get("controller"):
+                _apply("controller", v, f"🎮 Controller: **{v}**")
+
+            if v := details_d.get("anticheat"):
+                _apply("anticheat", v, f"🛡️ Anti-Cheat: **{v}**")
+
+            if v := details_d.get("vr"):
+                _apply("vr", v, f"🥽 VR: **{v}**")
+
+            if v := details_d.get("disk"):
+                _apply("disk", v, f"💿 Disk: **{v}**")
+
+            if v := details_d.get("modes"):
+                _apply("modes", v, f"🌐 Modes: **{v}**")
+
+            # Metacritic / PEGI / ESRB — Steam is authoritative, IGDB is fallback
+            if v := details_d.get("metacritic"):
+                _apply("metacritic", v, f"⭐ Metacritic: **{v}/100** (Steam)")
+
+            if v := details_d.get("pegi"):
+                _apply("pegi", v, f"🔞 PEGI: **{v}** (Steam)")
+
+            if v := details_d.get("esrb"):
+                _apply("esrb", v, f"🔞 ESRB: **{v}** (Steam)")
+
+            if v := reviews_d.get("steam_reviews"):
+                _apply("steam_reviews", v, f"👍 Steam Reviews: **{v}% positive**")
+
+            if v := proton_d.get("linux"):
+                _apply("linux", v, f"🐧 Linux: **{v}**")
+
+            if v := steamdb_d.get("last_update"):
+                _apply("last_update", v, f"🔄 Last Update: **{v}** (SteamDB)")
+
+            # IGDB — fallback for anything Steam didn't supply
+            if v := igdb_d.get("metacritic"):
+                _apply("metacritic", v, f"⭐ Metacritic: **{v}/100** (IGDB)")
+
+            if v := igdb_d.get("pegi"):
+                _apply("pegi", v, f"🔞 PEGI: **{v}** (IGDB)")
+
+            if v := igdb_d.get("esrb"):
+                _apply("esrb", v, f"🔞 ESRB: **{v}** (IGDB)")
+
+            # ── Mark sections filled ───────────────────────────────────────
+            if any([self._state.players, self._state.disk,
+                    self._state.modes,   self._state.crossplay]):
+                self._state.filled.add("gameplay")
+            if any([self._state.release, self._state.last_update, self._state.pegi,
+                    self._state.esrb, self._state.metacritic, self._state.steam_reviews]):
+                self._state.filled.add("ratings")
+            if _compat_filled(self._state):
+                self._state.filled.add("compat")
+
+            # ── Build result message ───────────────────────────────────────
+            lines: list[str] = []
+            if filled:
+                lines.append("✅ **Auto-filled:**")
+                lines.extend(f"  • {f}" for f in filled)
+            if skipped:
+                lines.append("\n⏭️ **Skipped** (field already had a value):")
+                lines.extend(f"  • {f}" for f in skipped)
+            if not filled and not skipped:
+                lines.append("⚠️ No data found — check the Steam URL and try again.")
+            if not _IGDB_CLIENT_ID:
+                lines.append(
+                    "\n-# ℹ️ IGDB not configured — Metacritic / PEGI / ESRB were skipped. "
+                    "Add `IGDB_CLIENT_ID` + `IGDB_CLIENT_SECRET` to your env."
+                )
+
+            # ── Source debug summary (always shown so misses are diagnosable) ──
+            def _src(label: str, d: dict) -> str:
+                if not d:
+                    return f"❌ {label}: no data returned"
+                keys = ", ".join(f"{k}={v!r}" for k, v in d.items())
+                return f"✅ {label}: {keys}"
+
+            lines.append("\n-# **Raw API results:**")
+            lines.append(f"-# {_src('Steam Players',  players_d)}")
+            lines.append(f"-# {_src('Steam Details',  details_d)}")
+            lines.append(f"-# {_src('Steam Reviews',  reviews_d)}")
+            lines.append(f"-# {_src('ProtonDB',       proton_d)}")
+            lines.append(f"-# {_src('IGDB',           igdb_d)}")
+            lines.append(f"-# {_src('SteamDB',        steamdb_d)}")
+
+            await interaction.followup.send("\n".join(lines), ephemeral=True)
+            await self._state.origin.edit_original_response(
+                content=self._state.status_text(), view=WizardView(self._state)
+            )
+
+        except Exception as e:
+            log.error(f"Auto-fill error: {e}", exc_info=True)
+            await interaction.followup.send(f"❌ Auto-fill error: `{e}`", ephemeral=True)
+
+    @discord.ui.button(label="👁️ Preview", style=discord.ButtonStyle.primary, row=1)
+    async def btn_preview(self, interaction: discord.Interaction, _: discord.ui.Button):
+        if not self._state.description:
+            await interaction.response.send_message("❌ Fill in **Description** first.", ephemeral=True)
+            return
+        embed = build_game_embed(
+            **self._state.to_embed_args(),
+            guild=interaction.guild,
+            title=self._state.game_title,
+        )
+        await interaction.response.send_message(embed=embed, ephemeral=True)
+
+    @discord.ui.button(label="✅ Publish", style=discord.ButtonStyle.success, row=1)
+    async def btn_publish(self, interaction: discord.Interaction, _: discord.ui.Button):
+        if not self._state.description:
+            await interaction.response.send_message("❌ Fill in **Description** first.", ephemeral=True)
+            return
+        await interaction.response.defer(ephemeral=True)
+        try:
+            embed = build_game_embed(
+                **self._state.to_embed_args(),
+                guild=interaction.guild,
+                title=self._state.game_title,
+            )
+            if self._state.thread is not None:
+                # /gameedit — locate and update the bot's embed message.
+                # Pass attachments=[] to clear any old file attachment that
+                # would otherwise show as a standalone image alongside the embed.
+                bot_id = interaction.client.user.id  # type: ignore[union-attr]
+                target: discord.Message | None = None
+                async for msg in self._state.thread.history(limit=50, oldest_first=True):
+                    if msg.author.id == bot_id and msg.embeds:
+                        target = msg
+                        break
+                if target is None:
+                    try:
+                        target = await self._state.thread.fetch_message(self._state.thread.id)
+                    except discord.NotFound:
+                        await interaction.followup.send(
+                            "❌ Couldn't find the embed. Use `/gamepost` first.", ephemeral=True
+                        )
+                        return
+                await target.edit(embed=embed, attachments=[])
+                await interaction.followup.send("✅ Game post updated!", ephemeral=True)
+                log.info(f"Thread '{self._state.game_title}' updated by {interaction.user}")
+            else:
+                # /gamepost — create the new forum thread.
+                # The embed's thumbnail URL is enough for Discord to render the
+                # image in the embed and use it as the forum channel-list preview.
+                # No need to download and re-attach the image as a file.
+                assert self._state.forum is not None
+                thread = await self._state.forum.create_thread(
+                    name=self._state.game_title, embed=embed
+                )
+                await interaction.followup.send(
+                    f"✅ Game post created: {thread.thread.mention}", ephemeral=True
+                )
+                log.info(f"Forum thread '{self._state.game_title}' created by {interaction.user}")
+
+            # Disable all buttons after a successful publish
+            self.stop()
+            for child in self.children:
+                child.disabled = True  # type: ignore[union-attr]
+            await self._state.origin.edit_original_response(
+                content=f"✅ **{self._state.game_title}** — published.",
+                view=self,
+            )
+        except discord.Forbidden:
+            await interaction.followup.send(
+                "❌ Permission error — couldn't edit that message.", ephemeral=True
+            )
+        except Exception as e:
+            log.error(f"Wizard publish error: {e}", exc_info=True)
+            await interaction.followup.send(f"❌ Something went wrong: `{e}`", ephemeral=True)
+
+    async def on_timeout(self) -> None:
+        try:
+            self.stop()
+            for child in self.children:
+                child.disabled = True  # type: ignore[union-attr]
+            await self._state.origin.edit_original_response(
+                content="⏱️ Wizard timed out — run the command again to continue.",
+                view=self,
+            )
+        except Exception:
+            pass
+
+
+# ---------------------------------------------------------------------------
+# Dropdown selects
+# ---------------------------------------------------------------------------
+
+# Helper — one shared callback body for all selects that live inside a sub-view.
+# The `view_factory` callable returns the view to show after the selection.
+async def _select_callback(
+    interaction: discord.Interaction,
+    state: WizardState,
+    view_factory,
+) -> None:
+    await interaction.response.defer()
+    await state.origin.edit_original_response(
+        content=state.status_text(), view=view_factory(state)
+    )
+
+
+# ── PEGI ──────────────────────────────────────────────────────────────────────
+class _PEGISelect(discord.ui.Select):
+    _OPTS = [
+        ("3",  "PEGI 3  — Suitable for all ages"),
+        ("7",  "PEGI 7  — Mild violence / fear"),
+        ("12", "PEGI 12 — Mild swearing / fantasy violence"),
+        ("16", "PEGI 16 — Realistic violence / adult themes"),
+        ("18", "PEGI 18 — Adults only"),
+    ]
+
+    def __init__(self, state: WizardState, row: int = 0):
+        cur = state.pegi
+        super().__init__(
+            placeholder="🔞 PEGI Rating",
+            options=[discord.SelectOption(label=l, value=l.split()[0], description=d, default=cur == l.split()[0]) for l, d in self._OPTS],
+            row=row,
+        )
+        self._state = state
+
+    async def callback(self, interaction: discord.Interaction):
+        self._state.pegi = self.values[0]
+        if any([self._state.release, self._state.pegi, self._state.esrb,
+                self._state.metacritic, self._state.steam_reviews]):
+            self._state.filled.add("ratings")
+        await _select_callback(interaction, self._state, _RatingsView)
+
+
+# ── ESRB ──────────────────────────────────────────────────────────────────────
+class _ESRBSelect(discord.ui.Select):
+    _OPTS = [
+        ("E",    "Everyone — All ages"),
+        ("E10+", "Everyone 10+ — Mild cartoon violence"),
+        ("T",    "Teen — Violence, mild language"),
+        ("M",    "Mature 17+ — Intense violence / adult themes"),
+        ("AO",   "Adults Only 18+ — Explicit content"),
+        ("RP",   "Rating Pending"),
+    ]
+
+    def __init__(self, state: WizardState, row: int = 1):
+        cur = state.esrb
+        super().__init__(
+            placeholder="🔞 ESRB Rating",
+            options=[discord.SelectOption(label=l, value=l, description=d, default=cur == l) for l, d in self._OPTS],
+            row=row,
+        )
+        self._state = state
+
+    async def callback(self, interaction: discord.Interaction):
+        self._state.esrb = self.values[0]
+        if any([self._state.release, self._state.pegi, self._state.esrb,
+                self._state.metacritic, self._state.steam_reviews]):
+            self._state.filled.add("ratings")
+        await _select_callback(interaction, self._state, _RatingsView)
+
+
+# ── Linux / ProtonDB ───────────────────────────────────────────────────────────
+class _LinuxSelect(discord.ui.Select):
+    _OPTS = [
+        ("Platinum", "✅ Runs perfectly out of the box"),
+        ("Gold",     "🥇 Runs with minor tweaks"),
+        ("Silver",   "⚠️  Runs with some issues"),
+        ("Bronze",   "🟫 Runs but major issues"),
+        ("Borked",   "❌ Does not run"),
+        ("Native",   "🐧 Native Linux build"),
+    ]
+
+    def __init__(self, state: WizardState, row: int = 2):
+        cur = state.linux
+        super().__init__(
+            placeholder="🐧 Linux / Proton Rating",
+            options=[discord.SelectOption(label=l, value=l, description=d, default=cur == l) for l, d in self._OPTS],
+            row=row,
+        )
+        self._state = state
+
+    async def callback(self, interaction: discord.Interaction):
+        self._state.linux = self.values[0]   # store plain label, no emoji
+        if _compat_filled(self._state): self._state.filled.add("compat")
+        await _select_callback(interaction, self._state, WizardView)
+
+
+# ── VR Support ────────────────────────────────────────────────────────────────
+class _VRSelect(discord.ui.Select):
+    _OPTS = [
+        ("No VR",       "No VR support"),
+        ("Optional VR", "VR is optional — also playable without"),
+        ("Standard VR", "Full VR support (standard headsets)"),
+        ("Modded VR",   "VR via community mods only"),
+        ("VR Required", "VR headset required to play"),
+    ]
+
+    def __init__(self, state: WizardState, row: int = 0):
+        cur = state.vr
+        super().__init__(
+            placeholder="🥽 VR Support",
+            options=[discord.SelectOption(label=l, value=l, description=d, default=cur == l) for l, d in self._OPTS],
+            row=row,
+        )
+        self._state = state
+
+    async def callback(self, interaction: discord.Interaction):
+        self._state.vr = self.values[0]
+        if _compat_filled(self._state): self._state.filled.add("compat")
+        await _select_callback(interaction, self._state, _CompatView)
+
+
+# ── Game Modes (multi-select) ─────────────────────────────────────────────────
+class _ModesSelect(discord.ui.Select):
+    _OPTS = [
+        ("Singleplayer",   "Solo campaign / story mode"),
+        ("Multiplayer",    "Online or local multiplayer"),
+        ("Co-op",          "Cooperative play"),
+        ("PvP",            "Player vs Player"),
+        ("Battle Royale",  "Last-player-standing format"),
+        ("MMO",            "Massively multiplayer online"),
+        ("Sandbox",        "Open-ended / sandbox play"),
+        ("Roguelike",      "Procedural / permadeath runs"),
+    ]
+
+    def __init__(self, state: WizardState, row: int = 2):
+        cur_modes = {m.strip() for m in state.modes.split(",")} if state.modes else set()
+        super().__init__(
+            placeholder="🌐 Game Modes  (pick all that apply)",
+            options=[
+                discord.SelectOption(label=l, value=l, description=d, default=l in cur_modes)
+                for l, d in self._OPTS
+            ],
+            min_values=0,
+            max_values=len(self._OPTS),
+            row=row,
+        )
+        self._state = state
+
+    async def callback(self, interaction: discord.Interaction):
+        self._state.modes = ", ".join(self.values) if self.values else ""
+        if any([self._state.players, self._state.disk, self._state.modes, self._state.crossplay]):
+            self._state.filled.add("gameplay")
         else:
-            await interaction.followup.send(msg, ephemeral=True)
+            self._state.filled.discard("gameplay")
+        await _select_callback(interaction, self._state, WizardView)
+
+
+# ── Controller ────────────────────────────────────────────────────────────────
+class _ControllerSelect(discord.ui.Select):
+    def __init__(self, state: WizardState, row: int = 1):
+        cur = state.controller
+        super().__init__(
+            placeholder="🎮 Controller Support",
+            options=[
+                discord.SelectOption(label="Full",    value="Full",    description="Full controller support", default=cur == "Full"),
+                discord.SelectOption(label="Partial", value="Partial", description="Partial / limited support", default=cur == "Partial"),
+                discord.SelectOption(label="None",    value="None",    description="No controller support",   default=cur == "None"),
+            ],
+            row=row,
+        )
+        self._state = state
+
+    async def callback(self, interaction: discord.Interaction):
+        self._state.controller = self.values[0]
+        if _compat_filled(self._state): self._state.filled.add("compat")
+        await _select_callback(interaction, self._state, _CompatView)
+
+
+# ── Anti-Cheat ────────────────────────────────────────────────────────────────
+class _AntiCheatSelect(discord.ui.Select):
+    _OPTS = [
+        ("None",     "No anti-cheat"),
+        ("EAC",      "Easy Anti-Cheat"),
+        ("BattlEye", "BattlEye"),
+        ("Vanguard", "Riot Vanguard"),
+        ("VAC",      "Valve Anti-Cheat"),
+        ("Other",    "Other / unlisted"),
+    ]
+
+    def __init__(self, state: WizardState, row: int = 2):
+        cur = state.anticheat
+        super().__init__(
+            placeholder="🛡️ Anti-Cheat",
+            options=[discord.SelectOption(label=l, value=l, description=d, default=cur == l) for l, d in self._OPTS],
+            row=row,
+        )
+        self._state = state
+
+    async def callback(self, interaction: discord.Interaction):
+        self._state.anticheat = self.values[0]
+        if _compat_filled(self._state): self._state.filled.add("compat")
+        await _select_callback(interaction, self._state, _CompatView)
+
+
+# ── Crossplay ─────────────────────────────────────────────────────────────────
+class _CrossplaySelect(discord.ui.Select):
+    _OPTS = [
+        ("Yes",       "Full crossplay across all platforms"),
+        ("No",        "No crossplay"),
+        ("PC Only",   "PC platforms only (Steam/Epic/etc.)"),
+        ("Xbox + PC", "Xbox and PC crossplay"),
+        ("PS + PC",   "PlayStation and PC crossplay"),
+    ]
+
+    def __init__(self, state: WizardState, row: int = 3):
+        cur = state.crossplay
+        super().__init__(
+            placeholder="↔️ Crossplay",
+            options=[discord.SelectOption(label=l, value=l, description=d, default=cur == l) for l, d in self._OPTS],
+            row=row,
+        )
+        self._state = state
+
+    async def callback(self, interaction: discord.Interaction):
+        self._state.crossplay = self.values[0]
+        if any([self._state.players, self._state.disk,
+                self._state.modes, self._state.crossplay]):
+            self._state.filled.add("gameplay")
+        await _select_callback(interaction, self._state, WizardView)
 
 
 # ---------------------------------------------------------------------------
-# /gamepost modal
+# Sub-views (Ratings, Compat) — opened from main WizardView section buttons
 # ---------------------------------------------------------------------------
 
-class GamePostModal(_GameModalBase, title="🎮 Create Game Post"):
-    def __init__(self, game_title: str, forum: discord.ForumChannel):
-        super().__init__()
-        self._game_title = game_title
-        self._forum      = forum
+class _RatingsView(discord.ui.View):
+    """Shown when user clicks ⭐ Ratings — PEGI/ESRB dropdowns + modal for scores/date."""
 
-    async def on_submit(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True)
+    def __init__(self, state: WizardState):
+        super().__init__(timeout=600)
+        self._state = state
+        self.add_item(_PEGISelect(state, row=0))
+        self.add_item(_ESRBSelect(state, row=1))
+
+    @discord.ui.button(label="📝 Date & Scores…", style=discord.ButtonStyle.secondary, row=2)
+    async def btn_modal(self, interaction: discord.Interaction, _: discord.ui.Button):
+        await interaction.response.send_modal(RatingsModal(self._state))
+
+    @discord.ui.button(label="🔙 Back", style=discord.ButtonStyle.secondary, row=2)
+    async def btn_back(self, interaction: discord.Interaction, _: discord.ui.Button):
+        await interaction.response.defer()
+        await self._state.origin.edit_original_response(
+            content=self._state.status_text(), view=WizardView(self._state)
+        )
+
+    async def on_timeout(self) -> None:
         try:
-            embed  = self._build_embed(interaction.guild, title=self._game_title)
-            thread = await self._forum.create_thread(name=self._game_title, embed=embed)
-            await interaction.followup.send(f"✅ Game post created: {thread.mention}", ephemeral=True)
-            log.info(f"Forum thread '{self._game_title}' created by {interaction.user}")
-        except Exception as e:
-            log.error(f"Error creating forum thread: {e}", exc_info=True)
-            await interaction.followup.send(f"❌ Something went wrong: `{e}`", ephemeral=True)
+            for child in self.children:
+                child.disabled = True  # type: ignore[union-attr]
+            await self._state.origin.edit_original_response(view=self)
+        except Exception:
+            pass
 
 
-# ---------------------------------------------------------------------------
-# /gameedit modal
-# ---------------------------------------------------------------------------
+class _CompatView(discord.ui.View):
+    """Shown when user clicks 🛡️ Compat — VR / Controller / Anti-Cheat dropdowns."""
 
-class GameEditModal(_GameModalBase, title="🎮 Edit Game Post"):
-    def __init__(self, thread: discord.Thread):
-        super().__init__()
-        self._thread = thread
+    def __init__(self, state: WizardState):
+        super().__init__(timeout=600)
+        self._state = state
+        self.add_item(_VRSelect(state, row=0))
+        self.add_item(_ControllerSelect(state, row=1))
+        self.add_item(_AntiCheatSelect(state, row=2))
 
-    async def on_submit(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True)
+    @discord.ui.button(label="🔙 Back", style=discord.ButtonStyle.secondary, row=3)
+    async def btn_back(self, interaction: discord.Interaction, _: discord.ui.Button):
+        await interaction.response.defer()
+        await self._state.origin.edit_original_response(
+            content=self._state.status_text(), view=WizardView(self._state)
+        )
+
+    async def on_timeout(self) -> None:
         try:
-            embed   = self._build_embed(interaction.guild, title=self._thread.name)
-            starter = await self._thread.fetch_message(self._thread.id)
-            await starter.edit(embed=embed)
-            await interaction.followup.send("✅ Game post updated!", ephemeral=True)
-            log.info(f"Thread '{self._thread.name}' updated by {interaction.user}")
-        except discord.NotFound:
-            await interaction.followup.send("❌ Couldn't find the starter message. Was it deleted?", ephemeral=True)
-        except Exception as e:
-            log.error(f"Error editing thread embed: {e}", exc_info=True)
-            await interaction.followup.send(f"❌ Something went wrong: `{e}`", ephemeral=True)
+            for child in self.children:
+                child.disabled = True  # type: ignore[union-attr]
+            await self._state.origin.edit_original_response(view=self)
+        except Exception:
+            pass
 
 
 # ---------------------------------------------------------------------------
@@ -508,7 +2012,10 @@ def setup_game_post_command(tree: app_commands.CommandTree, guild: discord.Objec
         if not isinstance(forum, discord.ForumChannel):
             await interaction.response.send_message("❌ `FORUM_CHANNEL_ID` isn't a Forum channel.", ephemeral=True)
             return
-        await interaction.response.send_modal(GamePostModal(game_title=title, forum=forum))
+        state = WizardState(game_title=title, origin=interaction, thread=None, forum=forum)
+        await interaction.response.send_message(
+            content=state.status_text(), view=WizardView(state), ephemeral=True,
+        )
 
     @tree.command(name="gameedit", description="Update the embed on an existing game post — run inside the thread", **kwargs)
     async def gameedit(interaction: discord.Interaction):
@@ -516,14 +2023,23 @@ def setup_game_post_command(tree: app_commands.CommandTree, guild: discord.Objec
             await interaction.response.send_message("❌ You need **Manage Messages** permission.", ephemeral=True)
             return
         channel = interaction.channel
-        if (
-            not isinstance(channel, discord.Thread)
-            or not isinstance(channel.parent, discord.ForumChannel)
-            or channel.parent_id != FORUM_CHANNEL_ID
-        ):
+        # Use parent_id (always available) instead of channel.parent (requires cache).
+        if not isinstance(channel, discord.Thread) or channel.parent_id != FORUM_CHANNEL_ID:
             await interaction.response.send_message("❌ Run `/gameedit` inside a game forum thread.", ephemeral=True)
             return
-        await interaction.response.send_modal(GameEditModal(thread=channel))
+        bot_id = interaction.client.user.id  # type: ignore[union-attr]
+        target: discord.Message | None = None
+        async for msg in channel.history(limit=50, oldest_first=True):
+            if msg.author.id == bot_id and msg.embeds:
+                target = msg
+                break
+        if target and target.embeds:
+            state = WizardState.from_embed(target.embeds[0], channel.name, interaction, channel)
+        else:
+            state = WizardState(game_title=channel.name, origin=interaction, thread=channel, forum=None)
+        await interaction.response.send_message(
+            content=state.status_text(), view=WizardView(state), ephemeral=True,
+        )
 
     @tree.command(name="gamemigrate", description="Convert an old plain-text game post to an embed — run inside the thread", **kwargs)
     async def gamemigrate(interaction: discord.Interaction):
@@ -531,11 +2047,8 @@ def setup_game_post_command(tree: app_commands.CommandTree, guild: discord.Objec
             await interaction.response.send_message("❌ You need **Manage Messages** permission.", ephemeral=True)
             return
         channel = interaction.channel
-        if (
-            not isinstance(channel, discord.Thread)
-            or not isinstance(channel.parent, discord.ForumChannel)
-            or channel.parent_id != FORUM_CHANNEL_ID
-        ):
+        # Use parent_id (always available) instead of channel.parent (requires cache).
+        if not isinstance(channel, discord.Thread) or channel.parent_id != FORUM_CHANNEL_ID:
             await interaction.response.send_message("❌ Run `/gamemigrate` inside a game forum thread.", ephemeral=True)
             return
 
@@ -592,7 +2105,7 @@ def setup_game_post_command(tree: app_commands.CommandTree, guild: discord.Objec
         if detected_image:
             other_links = (other_links + f"\nthumbnail: {detected_image}").strip()
 
-        embed      = build_game_embed(
+        embed = build_game_embed(
             desc, game_info, platform, store_links, other_links,
             guild=interaction.guild,
             title=channel.name,
