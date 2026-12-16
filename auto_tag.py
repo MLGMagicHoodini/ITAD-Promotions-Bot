@@ -21,7 +21,7 @@ On no active deal:
 import asyncio
 import re
 import discord
-from config import FORUM_CHANNEL_ID, TAG_IDS
+from config import FORUM_CHANNEL_ID, TAG_IDS, LOW_PRIORITY_TAG_IDS
 from itad_api import fetch_prices_batch
 from deal_tracker import get_best_current_deal, is_deal_historical_low
 from logger import setup_logger
@@ -231,6 +231,9 @@ async def apply_tags_to_thread(thread, channel, price_promo_tag_ids: list[int], 
 
     unmanaged_tags = [t for t in (thread.applied_tags or []) if t.id not in _MANAGED_TAG_IDS]
     tag_objects = unmanaged_tags + [t for t in channel.available_tags if t.id in target_tag_ids]
+    # Discord allows max 5 tags per post — helper tags (incomplete / legacy) yield first.
+    if len(tag_objects) > 5:
+        tag_objects = [t for t in tag_objects if t.id not in LOW_PRIORITY_TAG_IDS]
 
     if thread.archived:
         log.info(f"  📂 Unarchiving thread to apply tags...")

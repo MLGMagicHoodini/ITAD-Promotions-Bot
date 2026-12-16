@@ -85,3 +85,69 @@ async def search_game(title: str, results: int = 5) -> list | None:
     except Exception as e:
         log.error(f"Unexpected error searching ITAD for '{title}': {e}", exc_info=True)
         return None
+
+
+# ---------------------------------------------------------------------------
+# Lookup + store links (used by /gamepost Auto-Fill)
+# ---------------------------------------------------------------------------
+
+# ITAD shop name (lower-case) → STORE_SERVICES key used by the game embed.
+# Steam is handled separately; resellers (Fanatical, GMG, ...) are left out on
+# purpose. Edit this table to add/remove stores.
+SHOP_KEYS: dict[str, str] = {
+    "gog":                 "gog",
+    "epic game store":     "epic",
+    "epic games store":    "epic",
+    "humble store":        "humble",
+    "microsoft store":     "microsoft",
+    "xbox store":          "microsoft",
+    "ubisoft store":       "ubisoft",
+    "ubisoft connect":     "ubisoft",
+    "ea app":              "ea",
+    "origin":              "ea",
+    "battle.net":          "battlenet",
+    "itch.io":             "itch",
+    "playstation store":   "playstation",
+    "nintendo eshop":      "nintendo",
+}
+
+
+async def lookup_by_steam_appid(app_id: str) -> dict | None:
+    """Find the ITAD game ({id, slug, title, ...}) for a Steam App ID, or None."""
+    url = "https://api.isthereanydeal.com/games/lookup/v1"
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(
+                url,
+                params={"key": ITAD_KEY, "appid": app_id},
+                timeout=aiohttp.ClientTimeout(total=10),
+            ) as resp:
+                if resp.status != 200:
+                    log.warning(f"ITAD lookup HTTP {resp.status} for appid {app_id}")
+                    return None
+                data = await resp.json()
+        return data.get("game") if data.get("found") else None
+    except Exception as e:
+        log.warning(f"ITAD lookup failed for appid {app_id}: {e}")
+        return None
+
+
+async def fetch_store_links(game_id: str) -> dict[str, str]:
+    """
+    Current store links for a game, from ITAD's price list.
+    Returns {store_key: url} for the stores in SHOP_KEYS (e.g. {"epic": "https://..."}).
+    Only stores that currently list the game appear. Empty dict on any failure.
+    """
+    prices = await fetch_prices_batch([game_id])
+    if not prices:
+        return {}
+    entry = next((p for p in prices if p.get("id") == game_id), prices[0])
+    links: dict[str, str] = {}
+    for deal in entry.get("deals", []):
+        shop = deal.get("shop")
+        name = (shop.get("name", "") if isinstance(shop, dict) else "").lower().strip()
+        key  = SHOP_KEYS.get(name)
+        url  = deal.get("url") or ""
+        if key and url.startswith("http") and key not in links:
+            links[key] = url
+    return links
