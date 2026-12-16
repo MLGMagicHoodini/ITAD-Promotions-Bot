@@ -15,8 +15,12 @@ import asyncio
 import discord
 import aiohttp
 from discord import app_commands, ui
-from config import FORUM_CHANNEL_ID
+from config import FORUM_CHANNEL_ID, INCOMPLETE_TAG_ID
+from post_audit import find_missing, describe_missing, sync_incomplete_tag
 from logger import setup_logger
+from ratings import RatingView, apply_rating_field
+import itad_api
+from game_resolver import extract_itad_slug, _best_match
 
 log = setup_logger("game_post")
 
@@ -308,6 +312,44 @@ async def _igdb_token(session: aiohttp.ClientSession) -> str:
     return token
 
 
+# ---------------------------------------------------------------------------
+# Steam request helper — throttle + retry
+#
+# Adding several games back to back (a whole series, say) makes Steam answer
+# 429 / 403 to appdetails. Those used to be swallowed as "{}", so whole games
+# came back with only the fields from other sources. Calls are now spaced out
+# and retried with back-off; if Steam still refuses, the failure is reported.
+# ---------------------------------------------------------------------------
+
+_steam_lock      = asyncio.Lock()
+_steam_last_call = 0.0
+_STEAM_MIN_GAP   = 1.2          # seconds between Steam store API calls
+_STEAM_BACKOFF   = (3, 8, 15)   # waits before retry 1, 2, 3
+
+
+async def _steam_get_json(session: aiohttp.ClientSession, url: str) -> tuple[dict | None, str]:
+    """GET a Steam JSON endpoint. Returns (data | None, error_text)."""
+    global _steam_last_call
+    err = ""
+    for attempt in range(len(_STEAM_BACKOFF) + 1):
+        async with _steam_lock:
+            wait = _STEAM_MIN_GAP - (time.monotonic() - _steam_last_call)
+            if wait > 0:
+                await asyncio.sleep(wait)
+            _steam_last_call = time.monotonic()
+        try:
+            async with session.get(url, timeout=aiohttp.ClientTimeout(total=15)) as resp:
+                if resp.status in (403, 429, 500, 502, 503, 504):
+                    err = f"HTTP {resp.status}"
+                else:
+                    return await resp.json(content_type=None), ""
+        except Exception as e:
+            err = str(e) or e.__class__.__name__
+        if attempt < len(_STEAM_BACKOFF):
+            await asyncio.sleep(_STEAM_BACKOFF[attempt])
+    return None, err
+
+
 # IGDB age-rating enumerations
 _IGDB_ESRB = {1: "RP", 2: "EC", 3: "E", 4: "E10+", 5: "T", 6: "M", 7: "AO"}
 _IGDB_PEGI = {1: "3",  2: "7",  3: "12", 4: "16",  5: "18"}
@@ -329,11 +371,12 @@ async def _fetch_igdb(title: str, session: aiohttp.ClientSession) -> dict[str, s
             "Accept":        "application/json",
         }
         # Fetch top 5 results — we scan them all to find the one with age ratings
+        safe_title = title.replace("\\", " ").replace('"', " ")
         body = (
-            f'search "{title}"; '
+            f'search "{safe_title}"; '
             "fields name, aggregated_rating, aggregated_rating_count, "
-            "age_ratings.category, age_ratings.rating; "
-            "limit 5;"
+            "age_ratings.category, age_ratings.rating, videos.video_id, videos.name; "
+            "limit 10;"
         )
         async with session.post(
             "https://api.igdb.com/v4/games",
@@ -346,18 +389,23 @@ async def _fetch_igdb(title: str, session: aiohttp.ClientSession) -> dict[str, s
 
         result: dict[str, str] = {}
 
-        # Priority 1: find a result that has age_ratings data
-        # Priority 2: fall back to first result for aggregated_rating only
-        best_with_ratings: dict | None = None
-        first_game = games[0]
-
-        for game in games:
-            if game.get("age_ratings"):
-                best_with_ratings = game
-                break
-
-        # Use the age-ratings game for ratings; first game for Metacritic score
+        # Only trust results whose name actually matches the title. Series such
+        # as FNAF return several near-identical names, and taking "the first one
+        # that has ratings" used to attach another game's data.
+        want   = _norm_title(title)
+        exact  = [g for g in games if _norm_title(g.get("name", "")) == want]
+        if not exact:
+            log.debug(f"IGDB: no exact name match for '{title}' — ignoring results")
+            return {}
+        first_game = exact[0]
+        best_with_ratings = next((g for g in exact if g.get("age_ratings")), None)
         rating_source = best_with_ratings or first_game
+
+        # Trailer — IGDB stores YouTube video IDs
+        vids = [v for g in exact for v in (g.get("videos") or []) if isinstance(v, dict) and v.get("video_id")]
+        if vids:
+            pick = next((v for v in vids if "trailer" in (v.get("name") or "").lower()), vids[0])
+            result["trailer"] = f"https://www.youtube.com/watch?v={pick['video_id']}"
         log.debug(
             f"IGDB matched '{title}' → '{rating_source.get('name')}' "
             f"(age_ratings={'yes' if rating_source.get('age_ratings') else 'none'})"
@@ -456,19 +504,60 @@ async def _fetch_steam_page_anticheat(app_id: str, session: aiohttp.ClientSessio
         return None
 
 
+def _clean_blurb(text: str, limit: int = 450) -> str:
+    """Strip HTML/entities from a store blurb and trim to `limit` chars on a sentence/word edge."""
+    import html as _html
+    t = _html.unescape(re.sub(r"<[^>]+>", " ", text or ""))
+    t = re.sub(r"\s+", " ", t).strip()
+    if len(t) <= limit:
+        return t
+    cut = t[:limit]
+    end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+    if end >= limit * 0.5:
+        return cut[:end + 1]
+    return cut.rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
+def _norm_title(t: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", t.lower().replace("™", "").replace("®", ""))
+
+
+async def _search_steam(title: str, session: aiohttp.ClientSession) -> tuple[str, str] | None:
+    """Look a game up by name on the Steam store. Returns (app_id, name) or None."""
+    try:
+        async with session.get(
+            "https://store.steampowered.com/api/storesearch/",
+            params={"term": title, "l": "english", "cc": "us"},
+        ) as resp:
+            data = await resp.json(content_type=None)
+        items = [i for i in (data or {}).get("items", []) if i.get("type", "app") == "app"]
+        if not items:
+            return None
+        want = _norm_title(title)
+        _JUNK = re.compile(r"soundtrack|\bost\b|\bdlc\b|\bdemo\b|bundle|artbook|art book|season pass|playtest", re.I)
+        clean = [i for i in items if not _JUNK.search(i.get("name", "")) or _JUNK.search(title)] or items
+        best = next((i for i in clean if _norm_title(i.get("name", "")) == want), clean[0])
+        return str(best["id"]), best.get("name", title)
+    except Exception as e:
+        log.warning(f"Steam store search failed for '{title}': {e}")
+        return None
+
+
 async def _fetch_steam_details(app_id: str, session: aiohttp.ClientSession) -> dict[str, str]:
     """
     Fetch release date, controller support, disk space, VR status, and game modes
     from Steam appdetails.  Returns a dict with any subset of those keys.
     """
     try:
-        async with session.get(
-            f"https://store.steampowered.com/api/appdetails?appids={app_id}&l=en"
-        ) as resp:
-            data = await resp.json(content_type=None)
+        data, err = await _steam_get_json(
+            session, f"https://store.steampowered.com/api/appdetails?appids={app_id}&l=en"
+        )
+        if data is None:
+            log.warning(f"Steam appdetails failed for app {app_id}: {err}")
+            return {"_failed": f"Steam refused the request ({err})"}
         info = (data or {}).get(app_id, {})
         if not info.get("success"):
-            return {}
+            return {"_failed": "Steam has no store data for this App ID (region-locked, removed or age-gated)"}
         d = info.get("data", {})
         result: dict[str, str] = {}
 
@@ -476,6 +565,27 @@ async def _fetch_steam_details(app_id: str, session: aiohttp.ClientSession) -> d
         rd = d.get("release_date", {})
         if not rd.get("coming_soon") and (date_str := rd.get("date", "").strip()):
             result["release"] = _fmt_date(date_str)
+
+        # ── Store metadata (used by Auto-Fill, like Media's TMDB step) ────
+        if short := _clean_blurb(d.get("short_description", "")):
+            result["description"] = short
+        if hdr := (d.get("header_image") or "").split("?")[0]:
+            result["image"] = hdr
+        if site := (d.get("website") or "").strip():
+            result["website"] = site
+        if devs := [x for x in d.get("developers", []) if x]:
+            result["developer"] = ", ".join(devs[:2])
+        if pubs := [x for x in d.get("publishers", []) if x]:
+            result["publisher"] = ", ".join(pubs[:2])
+        if gens := [g.get("description", "") for g in d.get("genres", []) if g.get("description")]:
+            result["genres"] = ", ".join(gens[:4])
+
+        # ── Trailer fallback — Steam's own store video (IGDB/YouTube preferred) ─
+        for mv in d.get("movies") or []:
+            mp4 = mv.get("mp4") or {}
+            if vurl := (mp4.get("max") or mp4.get("480") or (mv.get("webm") or {}).get("max") or ""):
+                result["trailer"] = vurl
+                break
 
         # ── Categories ────────────────────────────────────────────────────
         cats      = d.get("categories", [])
@@ -593,7 +703,7 @@ async def _fetch_steam_details(app_id: str, session: aiohttp.ClientSession) -> d
         if min_reqs:
             # Strip tags then look for "Storage: XX GB available space"
             m_disk = re.search(
-                r'[Ss]torage[^:]*:\s*(?:<[^>]+>)*\s*([^<\n]*?(?:\d+(?:\.\d+)?\s*(?:TB|GB|MB))[^<\n]*)',
+                r'(?:[Ss]torage|[Hh]ard\s*(?:[Dd]rive|[Dd]isk)(?:\s*[Ss]pace)?|[Dd]isk\s*[Ss]pace|[Ff]ree\s*[Ss]pace)[^:]*:\s*(?:<[^>]+>)*\s*([^<\n]*?(?:\d+(?:\.\d+)?\s*(?:TB|GB|MB))[^<\n]*)',
                 min_reqs,
             )
             if m_disk:
@@ -614,11 +724,14 @@ async def _fetch_steam_reviews(app_id: str, session: aiohttp.ClientSession) -> d
     Returns {"steam_reviews": "<percent>"} or {}.
     """
     try:
-        async with session.get(
+        data, err = await _steam_get_json(
+            session,
             f"https://store.steampowered.com/appreviews/{app_id}"
-            "?json=1&num_per_page=0&language=all&purchase_type=all"
-        ) as resp:
-            data = await resp.json(content_type=None)
+            "?json=1&num_per_page=0&language=all&purchase_type=all",
+        )
+        if data is None:
+            log.warning(f"Steam reviews failed for app {app_id}: {err}")
+            return {}
         qs    = data.get("query_summary", {})
         total = qs.get("total_reviews", 0)
         pos   = qs.get("total_positive", 0)
@@ -708,7 +821,6 @@ async def _fetch_steamdb_last_update(app_id: str, session: aiohttp.ClientSession
     except Exception as e:
         log.warning(f"SteamDB patchnotes failed for app {app_id}: {e}")
         return {}
-
 
 async def _fetch_image_file(
     url: str,
@@ -856,14 +968,18 @@ def build_game_embed(
         if value and len(embed.fields) < 25:
             embed.add_field(name=name, value=value, inline=inline)
 
-    # ── Row 0: Age Rating | Metacritic | Steam Reviews ────────────────────
+    # ── Row 0: Genres | Developer | Publisher ─────────────────────────────
+    _f("🎭 Genres",    info.get("genres"))
+    _f("🏢 Developer", info.get("developer"))
+    _f("📦 Publisher", info.get("publisher"))
+
+    # ── Row 1: Age Rating | Metacritic | Steam Reviews ────────────────────
     _f("🔞 Age Rating",    info.get("rating")      or info.get("agerating"))
     _f("⭐ Metacritic",    info.get("metacritic"))
     _f("👍 Steam Reviews", info.get("steamrating") or info.get("steamreviews"))
 
     # ── Last Update (inline — slots into next available column) ───────────
     _f("🔄 Last Update", info.get("lastupdate") or info.get("last_update"))
-
     # ── Row 1: Players | Disk | Modes ─────────────────────────────────────
     _f("👥 Players",    info.get("players")  or info.get("playercount") or info.get("maxplayers"))
     _f("💿 Disk Space", info.get("disk")     or info.get("diskspace"))
@@ -962,6 +1078,10 @@ class WizardState:
 
     # ── Description ───────────────────────────────────────────────────────
     description: str = ""
+    # ── Details (developer / publisher / genres) ──────────────────────────
+    developer: str = ""
+    publisher: str = ""
+    genres:    str = ""
     # ── Ratings & Release ─────────────────────────────────────────────────
     release:       str = ""
     last_update:   str = ""   # date of last game patch, auto-fetched from SteamDB
@@ -1000,11 +1120,12 @@ class WizardState:
         return (
             f"## 🎮 {self.game_title}  ·  {mode}\n\n"
             f"{s('description')} **Description**  *(required)*\n"
+            f"{s('details')}     **Dev & Genres**\n"
             f"{s('ratings')}     **Ratings & Release**\n"
             f"{s('gameplay')}    **Gameplay**\n"
             f"{s('compat')}      **Compatibility**\n"
             f"{s('stores')}      **Store Links**\n"
-            f"{s('links')}       **Other Links**\n\n"
+            f"{s('links')}       **Other Links**  *(trailer required)*\n\n"
             f"-# Click a section to fill it in. Green = saved."
         )
 
@@ -1014,11 +1135,15 @@ class WizardState:
             info.append(f"Release: {self.release}")
         if self.last_update:
             info.append(f"Last Update: {self.last_update}")
-
         # PEGI / ESRB — combine when both present
-        pegi_str = f"PEGI {self.pegi}" if self.pegi else ""
-        esrb_str = f"ESRB {self.esrb}" if self.esrb else ""
-        if pegi_str and esrb_str:
+        # "N/A" never gets a PEGI/ESRB prefix; it is only shown when nothing real is set.
+        pegi_real = self.pegi if self.pegi and self.pegi.upper() != "N/A" else ""
+        esrb_real = self.esrb if self.esrb and self.esrb.upper() != "N/A" else ""
+        pegi_str = f"PEGI {pegi_real}" if pegi_real else ""
+        esrb_str = f"ESRB {esrb_real}" if esrb_real else ""
+        if not pegi_str and not esrb_str and (self.pegi or self.esrb):
+            info.append("Rating: N/A")
+        elif pegi_str and esrb_str:
             info.append(f"Rating: {pegi_str} / {esrb_str}")
         elif pegi_str:
             info.append(f"Rating: {pegi_str}")
@@ -1039,6 +1164,9 @@ class WizardState:
         if self.disk:      info.append(f"Disk: {self.disk}")
         if self.modes:     info.append(f"Modes: {self.modes}")
         if self.crossplay: info.append(f"Crossplay: {self.crossplay}")
+        if self.developer: info.append(f"Developer: {self.developer}")
+        if self.publisher: info.append(f"Publisher: {self.publisher}")
+        if self.genres:    info.append(f"Genres: {self.genres}")
 
         plat: list[str] = []
         if self.linux:      plat.append(f"Linux: {self.linux}")
@@ -1095,6 +1223,10 @@ class WizardState:
         _FIELD_MAP: dict[str, str] = {
             "🔄 Last Update":     "last_update",
             "⭐ Metacritic":      "metacritic",
+            "🎭 Genres":          "genres",
+            "🏢 Developer":       "developer",
+            "📦 Publisher":       "publisher",
+            "🧩 Mods":            "mods",
             "👍 Steam Reviews":   "steam_reviews",
             "👥 Players":         "players",
             "💿 Disk Space":      "disk",
@@ -1109,6 +1241,7 @@ class WizardState:
         # Regex to reverse markdown link "[Name ↗](url)" → "Name: url"
         _link_reverse_re = re.compile(r'\[([^\]]+?) ↗\]\(([^)]+)\)')
         _STORE_LABELS = {label for _, label in STORE_SERVICES.values()}
+        _LABEL_KEY    = {label: key for key, (_, label) in STORE_SERVICES.items()}
         _STORE_ATTR   = {"Steam": "steam_url", "GOG": "gog_url", "IsThereAnyDeal": "itad_url"}
         _LINK_ATTR    = {"Trailer": "trailer_url", "Website": "website_url", "Site": "website_url"}
 
@@ -1125,6 +1258,9 @@ class WizardState:
             if not in_links:
                 # Age Rating: parse "PEGI 18 / ESRB M" back to separate fields
                 if name == "🔞 Age Rating":
+                    if value.strip().upper() == "N/A":
+                        state.pegi = state.esrb = "N/A"
+                        continue
                     for part in value.split("/"):
                         part = part.strip()
                         if part.upper().startswith("PEGI "):
@@ -1168,7 +1304,7 @@ class WizardState:
                     if attr:
                         setattr(state, attr, url)
                     else:
-                        extra_stores.append(f"{label}: {url}")
+                        extra_stores.append(f"{_LABEL_KEY.get(label, label)}: {url}")
                 else:
                     attr = _LINK_ATTR.get(label)
                     if attr:
@@ -1187,6 +1323,8 @@ class WizardState:
 
         if state.description:
             state.filled.add("description")
+        if any([state.developer, state.publisher, state.genres]):
+            state.filled.add("details")
         if any([state.release, state.last_update, state.pegi, state.esrb,
                 state.metacritic, state.steam_reviews]):
             state.filled.add("ratings")
@@ -1340,7 +1478,7 @@ class OtherLinksModal(_WizardSectionModal, title="🌐 Other Links & Image"):
         placeholder="https://... (shown as embed thumbnail and forum post preview)",
         required=False, max_length=500,
     )
-    trailer_url = ui.TextInput(label="Trailer URL",  placeholder="https://youtube.com/watch?v=...", required=False, max_length=200)
+    trailer_url = ui.TextInput(label="Trailer URL  (required)",  placeholder="https://youtube.com/watch?v=...", required=True, max_length=300)
     website_url = ui.TextInput(label="Website URL",  placeholder="https://...", required=False, max_length=200)
     mods = ui.TextInput(
         label="Mod Links  (Name: URL per line)",
@@ -1377,6 +1515,285 @@ class OtherLinksModal(_WizardSectionModal, title="🌐 Other Links & Image"):
         await self._wizard_refresh(interaction)
 
 
+class DetailsModal(_WizardSectionModal, title="🏢 Developer, Publisher & Genres"):
+    developer = ui.TextInput(label="Developer", placeholder="e.g. FromSoftware", required=False, max_length=100)
+    publisher = ui.TextInput(label="Publisher", placeholder="e.g. Bandai Namco", required=False, max_length=100)
+    genres    = ui.TextInput(label="Genres  (comma separated)", placeholder="e.g. Action, RPG, Open World", required=False, max_length=100)
+
+    def __init__(self, state: WizardState):
+        super().__init__(state)
+        if state.developer: self.developer.default = state.developer
+        if state.publisher: self.publisher.default = state.publisher
+        if state.genres:    self.genres.default    = state.genres
+
+    async def on_submit(self, interaction: discord.Interaction):
+        self._state.developer = self.developer.value.strip()
+        self._state.publisher = self.publisher.value.strip()
+        self._state.genres    = self.genres.value.strip()
+        if any([self._state.developer, self._state.publisher, self._state.genres]):
+            self._state.filled.add("details")
+        else:
+            self._state.filled.discard("details")
+        await self._wizard_refresh(interaction)
+
+
+class AutoFillModal(_WizardSectionModal, title="🔍 Auto-Fill from Web"):
+    query = ui.TextInput(
+        label="Game title",
+        placeholder="Used to find the game on Steam (and on IGDB for ratings)",
+        required=True, max_length=100,
+    )
+    steam_ref = ui.TextInput(
+        label="Steam URL or App ID  (optional)",
+        placeholder="Leave blank to search Steam by title",
+        required=False, max_length=200,
+    )
+    itad_ref = ui.TextInput(
+        label="ITAD URL  (optional - also fills other stores)",
+        placeholder="https://isthereanydeal.com/game/...  (blank = found via Steam / title)",
+        required=False, max_length=200,
+    )
+
+    def __init__(self, state: WizardState):
+        super().__init__(state)
+        self.query.default = state.game_title
+        if state.steam_url:
+            self.steam_ref.default = state.steam_url
+        if state.itad_url:
+            self.itad_ref.default = state.itad_url
+
+    async def on_submit(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True)
+        await _run_autofill(
+            self._state,
+            title=self.query.value.strip(),
+            steam_ref=self.steam_ref.value.strip(),
+            itad_ref=self.itad_ref.value.strip(),
+            interaction=interaction,
+        )
+
+
+async def _run_autofill(
+    state:       WizardState,
+    title:       str,
+    steam_ref:   str,
+    interaction: discord.Interaction,
+    itad_ref:    str = "",
+) -> None:
+    """
+    Fetch from Steam (blurb, cover, release, players, reviews, dev/publisher/genres,
+    controller, anti-cheat, VR, disk, modes, PEGI/ESRB/Metacritic), ProtonDB (Linux),
+    SteamDB (last patch date) and IGDB (fallback for ratings).
+    Only empty fields are filled — anything already set is reported as skipped.
+    The App ID comes from the URL/ID field, or is looked up on Steam by title.
+    """
+    filled:  list[str] = []
+    skipped: list[str] = []
+
+    def _apply(field: str, value: str, label: str) -> None:
+        if not getattr(state, field):
+            setattr(state, field, value)
+            filled.append(label)
+        else:
+            skipped.append(label)
+
+    try:
+        async with aiohttp.ClientSession() as session:
+            # ── Resolve the Steam App ID ───────────────────────────────────
+            match_line = ""
+            m = re.search(r"/app/(\d+)", steam_ref) or re.fullmatch(r"(\d+)", steam_ref)
+            if steam_ref and not m:
+                await interaction.followup.send(
+                    "❌ Couldn't read a Steam App ID from that — paste a store URL or just the number, "
+                    "or clear the field to search by title.", ephemeral=True,
+                )
+                return
+            if m:
+                app_id = m.group(1)
+            else:
+                hit = await _search_steam(title, session)
+                if not hit:
+                    await interaction.followup.send(
+                        f"⚠️ Nothing found on Steam for **{title}** — add the Steam URL and try again.",
+                        ephemeral=True,
+                    )
+                    return
+                app_id, steam_name = hit
+                match_line = f"🔎 Matched on Steam: **{steam_name}** (`{app_id}`) — wrong game? Re-run with the URL."
+
+            results = await asyncio.gather(
+                _fetch_steam_players(app_id, session),
+                _fetch_steam_details(app_id, session),
+                _fetch_steam_reviews(app_id, session),
+                _fetch_protondb(app_id, session),
+                _fetch_igdb(title, session),
+                _fetch_steamdb_last_update(app_id, session),
+                return_exceptions=True,
+            )
+        players_d, details_d, reviews_d, proton_d, igdb_d, steamdb_d = (
+            r if isinstance(r, dict) else {} for r in results
+        )
+        steam_failed = details_d.get("_failed", "")
+        steam_ok     = bool(details_d) and not steam_failed
+
+        # ── ITAD: resolve the game, then pull the store links ──────────────
+        itad_note  = ""
+        itad_game: dict | None = None
+        itad_slug  = extract_itad_slug(itad_ref) if itad_ref else None
+        if itad_ref and not itad_slug:
+            itad_note = "⚠️ Couldn't read a game slug from that ITAD link — expected `isthereanydeal.com/game/<slug>/`."
+        if not itad_slug and state.itad_url:
+            itad_slug = extract_itad_slug(state.itad_url)
+        try:
+            if itad_slug:
+                cands = await itad_api.search_game(itad_slug.replace("-", " "))
+                itad_game = _best_match(itad_slug, cands or [])
+            if not itad_game:
+                itad_game = await itad_api.lookup_by_steam_appid(app_id)
+            if not itad_game:
+                cands = await itad_api.search_game(title)
+                want  = _norm_title(title)
+                itad_game = next((c for c in (cands or []) if _norm_title(c.get("title", "")) == want), None)
+        except Exception as e:
+            log.warning(f"ITAD resolve failed for '{title}': {e}")
+        itad_stores: dict[str, str] = {}
+        if itad_game:
+            itad_stores = await itad_api.fetch_store_links(itad_game["id"])
+        elif not itad_note:
+            itad_note = "⚠️ Couldn't find this game on ITAD — paste its ITAD link in the Auto-Fill form."
+
+        # ── Store link + descriptive fields (Steam) ────────────────────────
+        _apply("steam_url", f"https://store.steampowered.com/app/{app_id}/", "🎮 Steam link")
+        if v := details_d.get("description"): _apply("description", v, "📝 Description (Steam)")
+        if v := details_d.get("image"):       _apply("image_url",   v, "🖼️ Cover image (Steam)")
+        if v := details_d.get("website"):     _apply("website_url", v, "🌐 Website")
+        if v := details_d.get("developer"):   _apply("developer",   v, f"🏢 Developer: **{v}**")
+        if v := details_d.get("publisher"):   _apply("publisher",   v, f"📦 Publisher: **{v}**")
+        if v := details_d.get("genres"):      _apply("genres",      v, f"🎭 Genres: **{v}**")
+
+        # ── Gameplay / compat / ratings ────────────────────────────────────
+        if v := players_d.get("players"):    _apply("players",    v, f"👥 Players: **{v}**")
+        if v := details_d.get("release"):    _apply("release",    v, f"📅 Release: **{v}**")
+        if v := details_d.get("controller"): _apply("controller", v, f"🎮 Controller: **{v}**")
+        if v := details_d.get("anticheat"):  _apply("anticheat",  v, f"🛡️ Anti-Cheat: **{v}**")
+        if v := details_d.get("vr"):         _apply("vr",         v, f"🥽 VR: **{v}**")
+        if v := details_d.get("disk"):       _apply("disk",       v, f"💿 Disk: **{v}**")
+        if v := details_d.get("modes"):      _apply("modes",      v, f"🌐 Modes: **{v}**")
+
+        # Metacritic / PEGI / ESRB — Steam is authoritative, IGDB is the fallback
+        if v := details_d.get("metacritic"): _apply("metacritic", v, f"⭐ Metacritic: **{v}/100** (Steam)")
+        if v := details_d.get("pegi"):       _apply("pegi",       v, f"🔞 PEGI: **{v}** (Steam)")
+        if v := details_d.get("esrb"):       _apply("esrb",       v, f"🔞 ESRB: **{v}** (Steam)")
+        if v := reviews_d.get("steam_reviews"): _apply("steam_reviews", v, f"👍 Steam Reviews: **{v}% positive**")
+        if v := proton_d.get("linux"):       _apply("linux",      v, f"🐧 Linux: **{v}**")
+        if v := steamdb_d.get("last_update"): _apply("last_update", v, f"🔄 Last Update: **{v}** (SteamDB)")
+        if v := igdb_d.get("metacritic"):    _apply("metacritic", v, f"⭐ Metacritic: **{v}/100** (IGDB)")
+        if v := igdb_d.get("pegi"):          _apply("pegi",       v, f"🔞 PEGI: **{v}** (IGDB)")
+        if v := igdb_d.get("esrb"):          _apply("esrb",       v, f"🔞 ESRB: **{v}** (IGDB)")
+
+        # ── Trailer: IGDB (YouTube) first, Steam store video as fallback ───
+        if v := igdb_d.get("trailer") or details_d.get("trailer"):
+            _apply("trailer_url", v, "🎬 Trailer")
+
+        # ── ITAD link + other stores ───────────────────────────────────────
+        if itad_game:
+            slug = itad_game.get("slug") or itad_slug
+            if slug:
+                _apply("itad_url", f"https://isthereanydeal.com/game/{slug}/info/", "💰 ITAD link")
+        if gog := itad_stores.pop("gog", None):
+            _apply("gog_url", gog, "🟣 GOG link")
+        have = set(_parse_kv(state.other_stores))
+        for key, url in itad_stores.items():
+            label = STORE_SERVICES[key][1]
+            if key in have:
+                skipped.append(f"{STORE_SERVICES[key][0]} {label}")
+                continue
+            # stored as "<key>: url" so build_game_embed finds the right icon/label
+            state.other_stores = (state.other_stores.rstrip() + f"\n{key}: {url}").strip()
+            filled.append(f"{STORE_SERVICES[key][0]} {label} link (via ITAD)")
+
+        # ── N/A fallback for mandatory fields Steam/IGDB had nothing for ──
+        # Only when Steam answered: if Steam itself failed we must not stamp
+        # N/A over data that probably exists.
+        na_fields: list[str] = []
+        if steam_ok:
+            def _na(field: str, label: str) -> None:
+                if not getattr(state, field):
+                    setattr(state, field, "N/A")
+                    na_fields.append(label)
+            if not state.pegi and not state.esrb:
+                state.pegi = state.esrb = "N/A"
+                na_fields.append("🔞 Age Rating")
+            _na("anticheat",  "🛡️ Anti-Cheat")
+            _na("controller", "🎮 Controller")
+            _na("linux",      "🐧 Linux / ProtonDB")
+            _na("players",    "👥 Players")
+            _na("disk",       "💿 Disk Space")
+            _na("modes",      "🌐 Modes")
+            _na("genres",     "🎭 Genres")
+            _na("developer",  "🏢 Developer")
+            _na("publisher",  "📦 Publisher")
+
+        # ── Rebuild section indicators ─────────────────────────────────────
+        if state.description:
+            state.filled.add("description")
+        if any([state.developer, state.publisher, state.genres]):
+            state.filled.add("details")
+        if any([state.players, state.disk, state.modes, state.crossplay]):
+            state.filled.add("gameplay")
+        if any([state.release, state.last_update, state.pegi, state.esrb,
+                state.metacritic, state.steam_reviews]):
+            state.filled.add("ratings")
+        if _compat_filled(state):
+            state.filled.add("compat")
+        if any([state.steam_url, state.gog_url, state.itad_url, state.other_stores]):
+            state.filled.add("stores")
+        if any([state.trailer_url, state.website_url, state.image_url, state.other_links_raw]):
+            state.filled.add("links")
+
+        # ── Summary (same shape as /mediapost) ─────────────────────────────
+        lines: list[str] = []
+        if match_line:
+            lines.append(match_line + "\n")
+        if filled:
+            lines.append("✅ **Auto-filled:**")
+            lines.extend(f"  · {f}" for f in filled)
+        if skipped:
+            lines.append("\n⏭️ **Skipped** *(already set)*:")
+            lines.extend(f"  · {f}" for f in skipped)
+        if na_fields:
+            lines.append("\n🈚 **Set to N/A** *(nothing found — change manually if you know better)*:")
+            lines.extend(f"  · {f}" for f in na_fields)
+        if steam_failed:
+            lines.append(f"\n⚠️ **Steam data missing:** {steam_failed}. Wait a minute and run Auto-Fill again — "
+                         "N/A was **not** applied to avoid hiding real data.")
+        if itad_note:
+            lines.append(f"\n{itad_note}")
+        if not state.trailer_url:
+            lines.append("\n🎬 **No trailer found** — a trailer link is required; add it under 🌐 Other Links.")
+        if not filled and not skipped and not na_fields:
+            lines.append("⚠️ Nothing found — try refining the title or filling in manually.")
+        if not _IGDB_CLIENT_ID:
+            lines.append("\n-# ℹ️ IGDB not configured — only Steam ratings were used (no PEGI/ESRB/Metacritic fallback).")
+
+        # Raw source dump for diagnosing misses — opt-in: set GAME_AUTOFILL_DEBUG=1
+        if os.getenv("GAME_AUTOFILL_DEBUG"):
+            def _src(label: str, d: dict) -> str:
+                return f"❌ {label}: no data" if not d else f"✅ {label}: " + ", ".join(f"{k}={v!r}" for k, v in d.items())
+            lines.append("\n-# **Raw API results:**")
+            for label, d in (("Steam Players", players_d), ("Steam Details", details_d), ("Steam Reviews", reviews_d),
+                             ("ProtonDB", proton_d), ("IGDB", igdb_d), ("SteamDB", steamdb_d),
+                             ("ITAD", {"game": (itad_game or {}).get("slug", ""), **itad_stores})):
+                lines.append(f"-# {_src(label, d)}")
+
+        await interaction.followup.send("\n".join(lines)[:1990], ephemeral=True)
+        await state.origin.edit_original_response(content=state.status_text(), view=WizardView(state))
+
+    except Exception as e:
+        log.error(f"Auto-fill error: {e}", exc_info=True)
+        await interaction.followup.send(f"❌ Auto-fill error: `{e}`", ephemeral=True)
+
+
 # ---------------------------------------------------------------------------
 # Wizard view — the control panel with section buttons + dropdown selects
 # ---------------------------------------------------------------------------
@@ -1391,6 +1808,7 @@ class WizardView(discord.ui.View):
         self._state = state
         _f = state.filled
         if "description" in _f: self.btn_description.style = discord.ButtonStyle.success
+        if "details"     in _f: self.btn_details.style     = discord.ButtonStyle.success
         if "ratings"     in _f: self.btn_ratings.style     = discord.ButtonStyle.success
         if "gameplay"    in _f: self.btn_gameplay.style    = discord.ButtonStyle.success
         if "compat"      in _f: self.btn_compat.style      = discord.ButtonStyle.success
@@ -1438,6 +1856,10 @@ class WizardView(discord.ui.View):
             view=_CompatView(self._state),
         )
 
+    @discord.ui.button(label="🏢 Dev & Genres", style=discord.ButtonStyle.secondary, row=0)
+    async def btn_details(self, interaction: discord.Interaction, _: discord.ui.Button):
+        await interaction.response.send_modal(DetailsModal(self._state))
+
     # ── Row 1: links + actions ────────────────────────────────────────────
     @discord.ui.button(label="🏪 Store Links", style=discord.ButtonStyle.secondary, row=1)
     async def btn_stores(self, interaction: discord.Interaction, _: discord.ui.Button):
@@ -1447,169 +1869,12 @@ class WizardView(discord.ui.View):
     async def btn_links(self, interaction: discord.Interaction, _: discord.ui.Button):
         await interaction.response.send_modal(OtherLinksModal(self._state))
 
-    @discord.ui.button(label="🔍 Auto-Fill", style=discord.ButtonStyle.secondary, row=1)
+    @discord.ui.button(label="🔍 Auto-Fill", style=discord.ButtonStyle.primary, row=1)
     async def btn_autofill(self, interaction: discord.Interaction, _: discord.ui.Button):
-        """
-        Auto-fetch from Steam (players, release date, controller support, reviews),
-        ProtonDB (Linux rating), and IGDB (Metacritic score, PEGI, ESRB).
-        Skips any field that already has a value set.
-        Requires a Steam URL in Store Links — the App ID drives all lookups.
-        IGDB also requires IGDB_CLIENT_ID + IGDB_CLIENT_SECRET env vars.
-        """
-        if not self._state.steam_url:
-            await interaction.response.send_message(
-                "❌ Add a **Steam URL** in Store Links first — the App ID is used for all lookups.",
-                ephemeral=True,
-            )
-            return
-        m = re.search(r"/app/(\d+)", self._state.steam_url)
-        if not m:
-            await interaction.response.send_message(
-                "❌ Couldn't parse a Steam App ID from the URL.", ephemeral=True
-            )
-            return
-        app_id = m.group(1)
-        await interaction.response.defer(ephemeral=True)
+        """Opens the Auto-Fill modal — works from a title alone, a Steam URL isn't required."""
+        await interaction.response.send_modal(AutoFillModal(self._state))
 
-        filled:  list[str] = []
-        skipped: list[str] = []
-
-        def _apply(field: str, value: str, label: str) -> None:
-            """Set state field if empty; record filled/skipped."""
-            if not getattr(self._state, field):
-                setattr(self._state, field, value)
-                filled.append(label)
-            else:
-                skipped.append(label)
-
-        try:
-            async with aiohttp.ClientSession() as session:
-                # Run all sources concurrently
-                players_t  = _fetch_steam_players(app_id, session)
-                details_t  = _fetch_steam_details(app_id, session)
-                reviews_t  = _fetch_steam_reviews(app_id, session)
-                proton_t   = _fetch_protondb(app_id, session)
-                igdb_t     = _fetch_igdb(self._state.game_title, session)
-                steamdb_t  = _fetch_steamdb_last_update(app_id, session)
-
-                players_d, details_d, reviews_d, proton_d, igdb_d, steamdb_d = await asyncio.gather(
-                    players_t, details_t, reviews_t, proton_t, igdb_t, steamdb_t,
-                    return_exceptions=True,
-                )
-
-                # Gracefully unwrap any exceptions from gather
-                def _safe(d) -> dict:
-                    return d if isinstance(d, dict) else {}
-
-                players_d = _safe(players_d)
-                details_d = _safe(details_d)
-                reviews_d = _safe(reviews_d)
-                proton_d  = _safe(proton_d)
-                igdb_d    = _safe(igdb_d)
-                steamdb_d = _safe(steamdb_d)
-
-            # ── Apply results ──────────────────────────────────────────────
-            if v := players_d.get("players"):
-                _apply("players", v, f"👥 Players: **{v}**")
-
-            if v := details_d.get("release"):
-                _apply("release", v, f"📅 Release: **{v}**")
-
-            if v := details_d.get("controller"):
-                _apply("controller", v, f"🎮 Controller: **{v}**")
-
-            if v := details_d.get("anticheat"):
-                _apply("anticheat", v, f"🛡️ Anti-Cheat: **{v}**")
-
-            if v := details_d.get("vr"):
-                _apply("vr", v, f"🥽 VR: **{v}**")
-
-            if v := details_d.get("disk"):
-                _apply("disk", v, f"💿 Disk: **{v}**")
-
-            if v := details_d.get("modes"):
-                _apply("modes", v, f"🌐 Modes: **{v}**")
-
-            # Metacritic / PEGI / ESRB — Steam is authoritative, IGDB is fallback
-            if v := details_d.get("metacritic"):
-                _apply("metacritic", v, f"⭐ Metacritic: **{v}/100** (Steam)")
-
-            if v := details_d.get("pegi"):
-                _apply("pegi", v, f"🔞 PEGI: **{v}** (Steam)")
-
-            if v := details_d.get("esrb"):
-                _apply("esrb", v, f"🔞 ESRB: **{v}** (Steam)")
-
-            if v := reviews_d.get("steam_reviews"):
-                _apply("steam_reviews", v, f"👍 Steam Reviews: **{v}% positive**")
-
-            if v := proton_d.get("linux"):
-                _apply("linux", v, f"🐧 Linux: **{v}**")
-
-            if v := steamdb_d.get("last_update"):
-                _apply("last_update", v, f"🔄 Last Update: **{v}** (SteamDB)")
-
-            # IGDB — fallback for anything Steam didn't supply
-            if v := igdb_d.get("metacritic"):
-                _apply("metacritic", v, f"⭐ Metacritic: **{v}/100** (IGDB)")
-
-            if v := igdb_d.get("pegi"):
-                _apply("pegi", v, f"🔞 PEGI: **{v}** (IGDB)")
-
-            if v := igdb_d.get("esrb"):
-                _apply("esrb", v, f"🔞 ESRB: **{v}** (IGDB)")
-
-            # ── Mark sections filled ───────────────────────────────────────
-            if any([self._state.players, self._state.disk,
-                    self._state.modes,   self._state.crossplay]):
-                self._state.filled.add("gameplay")
-            if any([self._state.release, self._state.last_update, self._state.pegi,
-                    self._state.esrb, self._state.metacritic, self._state.steam_reviews]):
-                self._state.filled.add("ratings")
-            if _compat_filled(self._state):
-                self._state.filled.add("compat")
-
-            # ── Build result message ───────────────────────────────────────
-            lines: list[str] = []
-            if filled:
-                lines.append("✅ **Auto-filled:**")
-                lines.extend(f"  • {f}" for f in filled)
-            if skipped:
-                lines.append("\n⏭️ **Skipped** (field already had a value):")
-                lines.extend(f"  • {f}" for f in skipped)
-            if not filled and not skipped:
-                lines.append("⚠️ No data found — check the Steam URL and try again.")
-            if not _IGDB_CLIENT_ID:
-                lines.append(
-                    "\n-# ℹ️ IGDB not configured — Metacritic / PEGI / ESRB were skipped. "
-                    "Add `IGDB_CLIENT_ID` + `IGDB_CLIENT_SECRET` to your env."
-                )
-
-            # ── Source debug summary (always shown so misses are diagnosable) ──
-            def _src(label: str, d: dict) -> str:
-                if not d:
-                    return f"❌ {label}: no data returned"
-                keys = ", ".join(f"{k}={v!r}" for k, v in d.items())
-                return f"✅ {label}: {keys}"
-
-            lines.append("\n-# **Raw API results:**")
-            lines.append(f"-# {_src('Steam Players',  players_d)}")
-            lines.append(f"-# {_src('Steam Details',  details_d)}")
-            lines.append(f"-# {_src('Steam Reviews',  reviews_d)}")
-            lines.append(f"-# {_src('ProtonDB',       proton_d)}")
-            lines.append(f"-# {_src('IGDB',           igdb_d)}")
-            lines.append(f"-# {_src('SteamDB',        steamdb_d)}")
-
-            await interaction.followup.send("\n".join(lines), ephemeral=True)
-            await self._state.origin.edit_original_response(
-                content=self._state.status_text(), view=WizardView(self._state)
-            )
-
-        except Exception as e:
-            log.error(f"Auto-fill error: {e}", exc_info=True)
-            await interaction.followup.send(f"❌ Auto-fill error: `{e}`", ephemeral=True)
-
-    @discord.ui.button(label="👁️ Preview", style=discord.ButtonStyle.primary, row=1)
+    @discord.ui.button(label="👁️ Preview", style=discord.ButtonStyle.secondary, row=1)
     async def btn_preview(self, interaction: discord.Interaction, _: discord.ui.Button):
         if not self._state.description:
             await interaction.response.send_message("❌ Fill in **Description** first.", ephemeral=True)
@@ -1625,6 +1890,12 @@ class WizardView(discord.ui.View):
     async def btn_publish(self, interaction: discord.Interaction, _: discord.ui.Button):
         if not self._state.description:
             await interaction.response.send_message("❌ Fill in **Description** first.", ephemeral=True)
+            return
+        if not self._state.trailer_url.strip().lower().startswith("http"):
+            await interaction.response.send_message(
+                "❌ A **Trailer** link is required — add one under **🌐 Other Links** "
+                "(🔍 Auto-Fill tries to find it).", ephemeral=True,
+            )
             return
         await interaction.response.defer(ephemeral=True)
         try:
@@ -1651,8 +1922,18 @@ class WizardView(discord.ui.View):
                             "❌ Couldn't find the embed. Use `/gamepost` first.", ephemeral=True
                         )
                         return
-                await target.edit(embed=embed, attachments=[])
-                await interaction.followup.send("✅ Game post updated!", ephemeral=True)
+                apply_rating_field(embed, self._state.thread.id)
+                await target.edit(embed=embed, attachments=[], view=RatingView())
+                note = ""
+                try:
+                    missing = find_missing(embed)
+                    forum   = self._state.thread.parent or await interaction.client.fetch_channel(FORUM_CHANNEL_ID)
+                    await sync_incomplete_tag(self._state.thread, forum, missing)
+                    if missing:
+                        note = f"\n🏷️ Still incomplete — missing: {describe_missing(missing)}"
+                except Exception as e:
+                    log.warning(f"Incomplete-tag sync failed: {e}")
+                await interaction.followup.send("✅ Game post updated!" + note, ephemeral=True)
                 log.info(f"Thread '{self._state.game_title}' updated by {interaction.user}")
             else:
                 # /gamepost — create the new forum thread.
@@ -1660,11 +1941,16 @@ class WizardView(discord.ui.View):
                 # image in the embed and use it as the forum channel-list preview.
                 # No need to download and re-attach the image as a file.
                 assert self._state.forum is not None
+                missing  = find_missing(embed)
+                tag      = self._state.forum.get_tag(INCOMPLETE_TAG_ID) if missing else None
+                kwargs   = {"applied_tags": [tag]} if tag else {}
+                apply_rating_field(embed)
                 thread = await self._state.forum.create_thread(
-                    name=self._state.game_title, embed=embed
+                    name=self._state.game_title, embed=embed, view=RatingView(), **kwargs
                 )
+                note = f"\n🏷️ Tagged incomplete — missing: {describe_missing(missing)}" if missing else ""
                 await interaction.followup.send(
-                    f"✅ Game post created: {thread.thread.mention}", ephemeral=True
+                    f"✅ Game post created: {thread.thread.mention}" + note, ephemeral=True
                 )
                 log.info(f"Forum thread '{self._state.game_title}' created by {interaction.user}")
 
@@ -1722,6 +2008,7 @@ class _PEGISelect(discord.ui.Select):
         ("12", "PEGI 12 — Mild swearing / fantasy violence"),
         ("16", "PEGI 16 — Realistic violence / adult themes"),
         ("18", "PEGI 18 — Adults only"),
+        ("N/A", "N/A — No PEGI rating"),
     ]
 
     def __init__(self, state: WizardState, row: int = 0):
@@ -1750,6 +2037,7 @@ class _ESRBSelect(discord.ui.Select):
         ("M",    "Mature 17+ — Intense violence / adult themes"),
         ("AO",   "Adults Only 18+ — Explicit content"),
         ("RP",   "Rating Pending"),
+        ("N/A",  "N/A — No ESRB rating"),
     ]
 
     def __init__(self, state: WizardState, row: int = 1):
@@ -1778,6 +2066,7 @@ class _LinuxSelect(discord.ui.Select):
         ("Bronze",   "🟫 Runs but major issues"),
         ("Borked",   "❌ Does not run"),
         ("Native",   "🐧 Native Linux build"),
+        ("N/A",      "No ProtonDB data / not applicable"),
     ]
 
     def __init__(self, state: WizardState, row: int = 2):
@@ -1866,6 +2155,7 @@ class _ControllerSelect(discord.ui.Select):
                 discord.SelectOption(label="Full",    value="Full",    description="Full controller support", default=cur == "Full"),
                 discord.SelectOption(label="Partial", value="Partial", description="Partial / limited support", default=cur == "Partial"),
                 discord.SelectOption(label="None",    value="None",    description="No controller support",   default=cur == "None"),
+                discord.SelectOption(label="N/A",     value="N/A",     description="Unknown / not applicable", default=cur == "N/A"),
             ],
             row=row,
         )
@@ -1886,6 +2176,7 @@ class _AntiCheatSelect(discord.ui.Select):
         ("Vanguard", "Riot Vanguard"),
         ("VAC",      "Valve Anti-Cheat"),
         ("Other",    "Other / unlisted"),
+        ("N/A",      "N/A — Unknown / not applicable"),
     ]
 
     def __init__(self, state: WizardState, row: int = 2):
