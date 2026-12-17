@@ -154,6 +154,15 @@ def _emoji(guild: discord.Guild | None, *names: str, fallback: str = "") -> str:
 # Key-value parser
 # ---------------------------------------------------------------------------
 
+def _store_norm(key: str) -> str:
+    """Canonical id of a store key, so aliases match: 'epic', 'epicgames' and
+    'Epic Games' all become 'epicgames'; 'microsoft' == 'microsoftstore'."""
+    key = key.strip().lower().replace("-", "").replace(" ", "")
+    if key in STORE_SERVICES:
+        return STORE_SERVICES[key][1].lower().replace("-", "").replace(" ", "")
+    return key
+
+
 def _parse_kv(text: str) -> dict[str, str]:
     result: dict[str, str] = {}
     for line in text.strip().splitlines():
@@ -708,9 +717,10 @@ async def _fetch_steam_details(app_id: str, session: aiohttp.ClientSession) -> d
             )
             if m_disk:
                 disk_raw = re.sub(r"<[^>]+>", "", m_disk.group(1)).strip()
-                # Trim trailing filler like " available space"
-                disk_raw = re.sub(r"\s+available\s+space.*", "", disk_raw, flags=re.IGNORECASE)
-                result["disk"] = disk_raw.strip()
+                # Keep only the size ("250 MB HD space" -> "250 MB")
+                m_size = re.search(r"\d+(?:[.,]\d+)?\s*(?:TB|GB|MB)", disk_raw, re.IGNORECASE)
+                if m_size:
+                    result["disk"] = re.sub(r"\s+", " ", m_size.group(0)).upper().replace("MB", "MB").strip()
 
         return result
     except Exception as e:
@@ -1021,9 +1031,15 @@ def build_game_embed(
 
     # ── Store Links — one inline field per store ───────────────────────────
     if store_links.strip():
+        _seen_stores: set[str] = set()
+        _by_norm = {_store_norm(k): k for k in STORE_SERVICES}
         for key, url in _parse_kv(store_links).items():
             if not url.startswith("http") or len(embed.fields) >= 25:
                 continue
+            key = _by_norm.get(_store_norm(key), key)      # 'epicgames' -> 'epic'
+            if _store_norm(key) in _seen_stores:           # same store listed twice
+                continue
+            _seen_stores.add(_store_norm(key))
             fallback_icon, label = STORE_SERVICES.get(key, ("🔗", key.title()))
             icon = _icon_for(guild, key, fallback_icon)
             _f(f"{icon} {label}", f"[Open ↗]({url})")
@@ -1549,7 +1565,7 @@ class AutoFillModal(_WizardSectionModal, title="🔍 Auto-Fill from Web"):
         required=False, max_length=200,
     )
     itad_ref = ui.TextInput(
-        label="ITAD URL  (optional - also fills other stores)",
+        label="ITAD URL  (optional, adds other stores)",
         placeholder="https://isthereanydeal.com/game/...  (blank = found via Steam / title)",
         required=False, max_length=200,
     )
@@ -1702,10 +1718,10 @@ async def _run_autofill(
                 _apply("itad_url", f"https://isthereanydeal.com/game/{slug}/info/", "💰 ITAD link")
         if gog := itad_stores.pop("gog", None):
             _apply("gog_url", gog, "🟣 GOG link")
-        have = set(_parse_kv(state.other_stores))
+        have = {_store_norm(k) for k in _parse_kv(state.other_stores)}
         for key, url in itad_stores.items():
             label = STORE_SERVICES[key][1]
-            if key in have:
+            if _store_norm(key) in have:
                 skipped.append(f"{STORE_SERVICES[key][0]} {label}")
                 continue
             # stored as "<key>: url" so build_game_embed finds the right icon/label
